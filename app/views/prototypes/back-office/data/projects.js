@@ -10,14 +10,9 @@
 
 module.exports = [
   {
-    name: 'Back office 2.0 optimisation',
+    name: 'Back office optimisation',
     description: 'A redesign of the back office, where RPA case officers and team leads check claims and agreements: the authorisation workflow for changes and withdrawals, flags, roles, users and emails.',
     url: '/prototypes/back-office/authorisation-workflow/'
-  },
-  {
-    name: 'Back office 1.0 optimisation',
-    description: 'Small changes to the live back office as it is today, starting with a case officer requesting a change to a claim’s test result and a team lead approving it.',
-    url: '/prototypes/back-office/v1-optimisation/'
   },
   {
     name: 'Personas',
