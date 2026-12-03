@@ -43,6 +43,13 @@ router.get('/', (req, res) => {
 // handle its pages. See the notes at the top of the file.
 require('./views/prototypes/back-office/routes');
 
+// Agreement and claim logic: render its pages here, as the v01 catch-all
+// route would otherwise take them. The folder address opens the logic map.
+router.get('/prototypes/agreement-claim-logic/:page?', (req, res, next) => {
+  const page = req.params.page || 'logic-map';
+  res.render('prototypes/agreement-claim-logic/' + page, (err, html) => err ? next() : res.send(html));
+});
+
 // Load routes for prototypes
 router.use('/prototypes/v01', require('./views/prototypes/v01/routes'));
 router.use('/prototypes/v01/new-user', require('./views/prototypes/v01/routes'));

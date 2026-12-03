@@ -1,0 +1,286 @@
+{% extends "layouts/main.html" %}
+
+{#
+  IAHW logic map
+  ==============
+
+  Agreement and claim logic, started 3 December 2026: a working map of the
+  rules for IAHW livestock agreements (reviews and follow-ups) and the
+  separate poultry PBR scheme, for the back office. Built from public
+  GOV.UK guidance. Items tagged "To confirm" are open questions for Defra.
+
+  Unlike the other prototypes, this page has some bespoke code, supplied by
+  Steve:
+  - Mermaid (mermaid@10.9.1, from jsDelivr) draws the 3 flowcharts. Each
+    chart has a "Text version of this flowchart" details component, for
+    accessibility. Keep them in step with the charts.
+  - a little CSS: .app-flow (grey panel behind each chart) and
+    .app-question (yellow left border on open questions)
+
+  Linked from the Research prototypes home page (app/views/index.njk).
+#}
+
+{% set pageName = "IAHW logic map" %}
+
+{% block pageTitle %}IAHW logic map – vet visits{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  <style>
+    .app-flow { background: #f3f2f1; padding: 15px; margin-bottom: 15px; overflow-x: auto; }
+    .app-flow .mermaid { text-align: center; }
+    .app-question { border-left: 5px solid #ffdd00; padding-left: 15px; margin-bottom: 15px; }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <span class="govuk-caption-xl">Vet visits: working notes</span>
+    <h1 class="govuk-heading-xl">IAHW logic map</h1>
+
+    <p class="govuk-body-l">Most farms hold one livestock agreement. It funds up to 3 annual health and welfare reviews and up to 3 optional endemic disease follow-ups. Each follow-up hangs off one review that has already been claimed. Poultry is a separate agreement with its own rules.</p>
+
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Agreements</dt>
+        <dd class="govuk-summary-list__value">1 per business (SBI). A second only with a second business.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Reviews</dt>
+        <dd class="govuk-summary-list__value">Up to 3 per agreement, across any number of cattle or pig herds, or sheep flocks. <strong class="govuk-tag govuk-tag--yellow">To confirm</strong></dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Follow-ups</dt>
+        <dd class="govuk-summary-list__value">Up to 3, optional. At most 1 per claimed review, same species, within 10 months of it.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Gap between reviews</dt>
+        <dd class="govuk-summary-list__value">At least 10 months on the same herd or flock. Different herds can be reviewed together.</dd>
+      </div>
+    </dl>
+
+    <div class="govuk-inset-text">Built from public GOV.UK guidance on 3 December 2026. Anything tagged ‘To confirm’ needs checking with Defra.</div>
+
+    <h2 class="govuk-heading-l">How the scheme is structured</h2>
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Business (SBI)</dt>
+        <dd class="govuk-summary-list__value">Holds the agreement, makes claims and gets paid.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Site (CPH)</dt>
+        <dd class="govuk-summary-list__value">A holding in England. A business can have several.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Species</dt>
+        <dd class="govuk-summary-list__value">Beef cattle, dairy cattle, pigs or sheep. Sets eligibility, testing and payment rate.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Herd or flock</dt>
+        <dd class="govuk-summary-list__value">An epidemiologically distinct unit: animals kept apart enough that disease is unlikely to pass between groups.</dd>
+      </div>
+    </dl>
+
+  </div>
+</div>
+
+<h2 class="govuk-heading-l">Livestock: checks each time a farmer claims</h2>
+<p class="govuk-body">The flow checks the agreement, what they're claiming for and what they've already claimed, then steers them. The vet visit happens before the claim.</p>
+
+<div class="app-flow">
+<pre class="mermaid">
+flowchart TD
+subgraph S1["Phase 1: Agreement"]
+A{"IAHW agreement<br/>in place?"}
+A -- No --> A1{"SBI linked to England CPH,<br/>herd or flock meets minimum?"}
+A1 -- No --> AX["Not eligible"]
+A1 -- Yes --> A2["Accept agreement<br/>before any vet visit"]
+end
+subgraph S2["Phase 2: What are you claiming for?"]
+W{"Annual health and welfare review<br/>or endemic disease follow-up?"}
+end
+subgraph S3["Phase 3a: Review checks"]
+R1{"Fewer than 3<br/>reviews claimed?"}
+R2{"First review on this herd,<br/>or last one 10+ months ago?"}
+end
+subgraph S4["Phase 3b: Follow-up checks"]
+F1{"Linked to a review<br/>already claimed?"}
+F1b{"Same species as that review?<br/>Can be a different herd"}
+F2{"Follow-up already claimed<br/>against that review?"}
+F3{"Within 10 months<br/>of that review?"}
+F4{"Fewer than 3<br/>follow-ups claimed?"}
+end
+subgraph S5["Phase 4: Claim"]
+C["Submit claim with vet<br/>report and summary sheet"] --> P["Fixed payment"]
+end
+A -- Yes --> W
+A2 --> W
+W -- Review --> R1
+R1 -- No --> RX["Can't claim: review cap reached"]
+R1 -- Yes --> R2
+R2 -- No --> RY["Can't claim yet: too soon for this herd"]
+R2 -- Yes --> C
+W -- Follow-up --> F1
+F1 -- No --> FX["Can't claim: claim the review first"]
+F1 -- Yes --> F1b
+F1b -- No --> FV["Can't claim: must be same species as the review"]
+F1b -- Yes --> F2
+F2 -- Yes --> FY["Can't claim: one follow-up per review"]
+F2 -- No --> F3
+F3 -- No --> FZ["Can't claim: too late for that review"]
+F3 -- Yes --> F4
+F4 -- No --> FW["Can't claim: follow-up cap reached"]
+F4 -- Yes --> C
+P -. "Next time" .-> W
+classDef stop fill:#f6d7d2,stroke:#d4351c,color:#0b0c0c
+class AX,RX,RY,FX,FV,FY,FZ,FW stop
+</pre>
+</div>
+
+<details class="govuk-details">
+  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Text version of this flowchart</span></summary>
+  <div class="govuk-details__text">
+    <ol class="govuk-list govuk-list--number">
+      <li>Agreement: if there is no IAHW agreement, check the business has an SBI linked to an England CPH and a herd or flock that meets the minimum. If so, the agreement must be accepted before any vet visit.</li>
+      <li>Choose what to claim for: an annual health and welfare review or an endemic disease follow-up.</li>
+      <li>Review: fewer than 3 reviews must have been claimed, and this must be the first review on the herd or at least 10 months after its last one.</li>
+      <li>Follow-up: it must be linked to a review already claimed, be the same species as that review (it can be a different herd), have no follow-up already claimed against that review, fall within 10 months of the review, and fewer than 3 follow-ups must have been claimed.</li>
+      <li>Claim: submit the vet report and summary sheet for a fixed payment, then return to step 2 next time.</li>
+    </ol>
+  </div>
+</details>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h3 class="govuk-heading-m">What happens at each visit</h3>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Review: cattle get a BVD blood or bulk milk test (for dairy, the farmer can take the bulk milk sample). Pigs are tested for PRRS.</li>
+      <li>Follow-up: deeper testing based on review results for cattle and pigs. For sheep, testing or condition checks based on the farm's health priorities. Includes a biosecurity assessment.</li>
+      <li>Payments are fixed. The farmer agrees a price with the vet and covers anything above the payment.</li>
+      <li>One GOV.UK page says all visits must be done by 19 June 2027. <strong class="govuk-tag govuk-tag--yellow">To confirm</strong></li>
+    </ul>
+
+    <h3 class="govuk-heading-m">Cattle: a PI hunt changes the follow-up rate</h3>
+    <p class="govuk-body">A PI hunt looks for persistently infected animals. GOV.UK sets the price with or without one but doesn't say what triggers it. A vet practice links it to a positive BVD result.</p>
+  </div>
+</div>
+
+<div class="app-flow">
+<pre class="mermaid">
+flowchart LR
+R["Cattle review: BVD test"] --> N{"Result"}
+N -- Negative --> FN["Optional follow-up:<br/>BVD biosecurity plan<br/>£258"]
+N -- Positive --> FP["Optional follow-up:<br/>PI hunt and biosecurity plan<br/>beef £954, dairy £1,844"]
+</pre>
+</div>
+
+<h2 class="govuk-heading-l">Payments for vet visits from 22 January 2026</h2>
+<table class="govuk-table">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Species</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric">Review</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric">Follow-up</th>
+      <th scope="col" class="govuk-table__header">Notes</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Pigs</th><td class="govuk-table__cell govuk-table__cell--numeric">£648</td><td class="govuk-table__cell govuk-table__cell--numeric">£1,087</td><td class="govuk-table__cell">One rate</td></tr>
+    <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Sheep</th><td class="govuk-table__cell govuk-table__cell--numeric">£574</td><td class="govuk-table__cell govuk-table__cell--numeric">£658</td><td class="govuk-table__cell">One rate</td></tr>
+    <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Beef cattle</th><td class="govuk-table__cell govuk-table__cell--numeric">£647</td><td class="govuk-table__cell govuk-table__cell--numeric">£954 or £258</td><td class="govuk-table__cell">Higher rate only with a PI hunt</td></tr>
+    <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Dairy cattle</th><td class="govuk-table__cell govuk-table__cell--numeric">£447</td><td class="govuk-table__cell govuk-table__cell--numeric">£1,844 or £258</td><td class="govuk-table__cell">Higher rate only with a PI hunt</td></tr>
+    <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Poultry (PBR)</th><td class="govuk-table__cell govuk-table__cell--numeric">£430</td><td class="govuk-table__cell govuk-table__cell--numeric">None</td><td class="govuk-table__cell">Per site</td></tr>
+  </tbody>
+</table>
+
+<h2 class="govuk-heading-l">Poultry: a separate agreement, counted per site</h2>
+
+<div class="app-flow">
+<pre class="mermaid">
+flowchart TD
+P1["Keeper with SBI and an England CPH<br/>not 8000 series"] --> P2{"Site holds minimum birds?<br/>1,000 chickens, or 500 ducks,<br/>geese or turkeys"}
+P2 -- No --> PX["Not eligible"]
+P2 -- Yes --> P3["Accept PBR agreement"]
+P3 --> P4["Vet biosecurity review of the site"]
+P4 --> P5["Report, action plan<br/>and vet summary sheet"]
+P5 --> P6["Claim £430"]
+P6 --> P7{"Under 3 reviews on this site<br/>and before 31 Dec 2028?"}
+P7 -- "Yes, after 10 months" --> P4
+P7 -- No --> P8["Done for this site"]
+classDef stop fill:#f6d7d2,stroke:#d4351c,color:#0b0c0c
+class PX stop
+</pre>
+</div>
+
+<details class="govuk-details">
+  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Text version of this flowchart</span></summary>
+  <div class="govuk-details__text">
+    <ol class="govuk-list govuk-list--number">
+      <li>The keeper needs an SBI and an England CPH that is not in the 8000 series.</li>
+      <li>The site must hold, or be able to hold, 1,000 chickens or 500 ducks, geese or turkeys. Bird types can't be combined.</li>
+      <li>Accept a PBR agreement, then the vet carries out a biosecurity review of the site.</li>
+      <li>The vet provides a report with an action plan and a vet summary sheet. The keeper claims £430.</li>
+      <li>Up to 3 reviews per site, at least 10 months apart, with the last visit by 31 December 2028.</li>
+    </ol>
+  </div>
+</details>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <table class="govuk-table">
+      <caption class="govuk-table__caption govuk-table__caption--m">How poultry differs from livestock</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row"><th scope="col" class="govuk-table__header"></th><th scope="col" class="govuk-table__header">Livestock</th><th scope="col" class="govuk-table__header">Poultry</th></tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Counted by</th><td class="govuk-table__cell">Herd and species</td><td class="govuk-table__cell">Site (CPH)</td></tr>
+        <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Reviews</th><td class="govuk-table__cell">3 per agreement</td><td class="govuk-table__cell">3 per site</td></tr>
+        <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Follow-ups</th><td class="govuk-table__cell">Up to 3, optional</td><td class="govuk-table__cell">None</td></tr>
+        <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Focus</th><td class="govuk-table__cell">Health, welfare and disease testing</td><td class="govuk-table__cell">Biosecurity</td></tr>
+        <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Ends</th><td class="govuk-table__cell">Visits by 19 June 2027 (to confirm)</td><td class="govuk-table__cell">31 March 2029</td></tr>
+      </tbody>
+    </table>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Birds don't have to be on site if the vet confirms it can hold the minimum.</li>
+      <li>No review visits in the last 3 months of the agreement. Applications close 30 September 2028.</li>
+    </ul>
+
+    <h2 class="govuk-heading-l">Open questions for Defra</h2>
+    <div class="app-question"><h3 class="govuk-heading-s govuk-!-margin-bottom-1">Is the cap of 3 reviews per agreement or per species?</h3><p class="govuk-body">GOV.UK pages say both. The same question applies to follow-ups.</p></div>
+    <div class="app-question"><h3 class="govuk-heading-s govuk-!-margin-bottom-1">How long does an IAHW agreement last?</h3><p class="govuk-body">One page says visits by 19 June 2027.</p></div>
+    <div class="app-question"><h3 class="govuk-heading-s govuk-!-margin-bottom-1">Is it strictly one follow-up per review?</h3><p class="govuk-body">Inferred from the rules. It rules out repeat follow-ups to track a treatment plan.</p></div>
+    <div class="app-question"><h3 class="govuk-heading-s govuk-!-margin-bottom-1">Can the follow-up be on a different herd of the same species?</h3><p class="govuk-body">Colin's understanding is yes, because disease could spread between herds. The map follows this.</p></div>
+    <div class="app-question"><h3 class="govuk-heading-s govuk-!-margin-bottom-1">How are herds handled when they move between sites?</h3><p class="govuk-body">The herd definition doesn't depend on the CPH.</p></div>
+    <div class="app-question"><h3 class="govuk-heading-s govuk-!-margin-bottom-1">Can a positive result ever make a follow-up compulsory?</h3><p class="govuk-body">Assumed not, because it's funding, not regulation.</p></div>
+    <div class="app-question"><h3 class="govuk-heading-s govuk-!-margin-bottom-1">What decides whether a cattle follow-up includes a PI hunt?</h3><p class="govuk-body">GOV.UK only sets the price with or without one.</p></div>
+
+    <h2 class="govuk-heading-m">Sources</h2>
+    <ul class="govuk-list govuk-list--bullet">
+      <li><a class="govuk-link" href="https://www.gov.uk/guidance/how-much-you-can-claim-to-improve-animal-health-and-welfare">How much you can claim to improve animal health and welfare</a></li>
+      <li><a class="govuk-link" href="https://www.gov.uk/guidance/what-happens-during-an-animal-health-and-welfare-review">What happens during an animal health and welfare review</a></li>
+      <li><a class="govuk-link" href="https://www.gov.uk/government/publications/terms-and-conditions-poultry-biosecurity-review/poultry-biosecurity-review-pbr-terms-and-conditions">Poultry Biosecurity Review terms and conditions</a></li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        fontFamily: '"GDS Transport", arial, sans-serif',
+        primaryColor: '#ffffff',
+        primaryBorderColor: '#0b0c0c',
+        primaryTextColor: '#0b0c0c',
+        lineColor: '#0b0c0c',
+        clusterBkg: '#ffffff',
+        clusterBorder: '#b1b4b6'
+      }
+    });
+  </script>
+{% endblock %}
