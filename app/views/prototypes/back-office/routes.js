@@ -98,6 +98,13 @@ const personas = require('./data/personas')
 const backOfficeRoles = require('./data/back-office-roles')
 const whatWeChanged = require('./data/what-we-changed')
 
+// Who asked for a change to a claim, on the 1.0 and 2.0 change pages:
+// the customer, or RPA staff. Keys are stored with the change.
+const changeAskedBy = {
+  customer: { text: 'The customer', hint: 'The farmer, or someone acting for them, such as their vet' },
+  internal: { text: 'RPA staff', hint: 'For example, a mistake found when checking the claim' }
+}
+
 // Make the lists of projects, designs, personas and back office roles, the
 // design for the
 // current page, and today's date (UK time, as YYYY-MM-DD) available to
@@ -107,6 +114,7 @@ router.use(basePath, (req, res, next) => {
   res.locals.personas = personas
   res.locals.backOfficeRoles = backOfficeRoles
   res.locals.whatWeChanged = whatWeChanged
+  res.locals.changeAskedBy = changeAskedBy
   res.locals.designs = designs
   res.locals.today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' })
   res.locals.design = designs.find(design => design.url === req.baseUrl + req.path)
@@ -140,7 +148,9 @@ router.get('/prototypes/back-office/authorisation-workflow/draft/users/:userId',
 //   claimEdits        - unsaved changes, as { fieldId: newValue }
 //   claimEditBatches  - saved batches, newest first. Each has date, by
 //                       (persona key), status ('saved' or 'pending'),
-//                       reason and changes ({ id, label, from, to, type }).
+//                       askedBy ('customer' or 'internal', see
+//                       changeAskedBy), reason and changes ({ id, label,
+//                       from, to, type }).
 //   claimNotes        - notes added on draft/add-note, newest first. Each
 //                       has date, by (persona key) and text.
 //   claimWithdrawals  - requests to withdraw the claim, from
@@ -409,6 +419,7 @@ router.use(draftPath, (req, res, next) => {
     fields: batch.changes.length > 1 ? batch.changes.map(change => change.label) : undefined,
     changes: batch.changes,
     reason: batch.reason,
+    askedBy: batch.askedBy,
     by: batch.by,
     approval: batch.status === 'saved' ? 'none' : batch.status,
     supersededBy: batch.supersededBy ? batches.find(item => item.id === batch.supersededBy) : undefined,
@@ -546,12 +557,27 @@ router.get(claimEditPath + '/reset', (req, res) => {
   res.redirect(draftPath + '/claim-details')
 })
 
-// Save or send for approval all unsaved changes, as one batch
+// Save or send for approval all unsaved changes, as one batch. Who asked
+// for the changes and the reason are required.
 router.post(claimEditPath + '/check', (req, res) => {
   const data = req.session.data
   const changes = res.locals.claimChanges
   if (!changes.length) {
     return res.redirect(draftPath + '/claim-details')
+  }
+  const askedBy = formAnswer(req, 'claimEditAskedBy')
+  const reason = formAnswer(req, 'claimEditReason')
+  const several = changes.length > 1
+  const errors = {}
+  if (!changeAskedBy[askedBy]) {
+    errors.claimEditAskedBy = several ? 'Select who asked for these changes' : 'Select who asked for this change'
+  }
+  if (!reason) {
+    errors.claimEditReason = several ? 'Enter the reason for the changes' : 'Enter the reason for the change'
+  }
+  if (Object.keys(errors).length) {
+    res.locals.design = designs.find(design => design.url === claimEditPath + '/check')
+    return res.render('prototypes/back-office/authorisation-workflow/draft/claim-edit/check', { errors, values: req.body })
   }
   const needsApproval = changes.some(field => field.needsApproval)
   const id = 'change-' + Date.now()
@@ -565,7 +591,8 @@ router.post(claimEditPath + '/check', (req, res) => {
     time: timeInLondon(),
     by: res.locals.signedInUserKey,
     status: needsApproval ? 'pending' : 'saved',
-    reason: (req.body.claimEditReason || '').trim(),
+    askedBy,
+    reason,
     changes: changes.map(field => ({ id: field.id, label: field.label, type: field.type, from: field.current, to: field.value }))
   }
   data.claimEditBatches = [batch, ...(data.claimEditBatches || []).map(item =>
@@ -573,6 +600,7 @@ router.post(claimEditPath + '/check', (req, res) => {
   data.claimEditBanner = { status: batch.status, count: changes.length, replaced: superseded.length > 0 }
   delete data.claimEdits
   delete data.claimEditReason
+  delete data.claimEditAskedBy
   res.redirect(draftPath + '/claim-details')
 })
 
@@ -1025,6 +1053,7 @@ router.use(v1Path, (req, res, next) => {
       details: [
         { key: 'Previous value', value: show(field, request.from) },
         { key: 'Proposed value', value: show(field, request.to) },
+        ...(changeAskedBy[request.askedBy] ? [{ key: 'Asked for by', value: changeAskedBy[request.askedBy].text }] : []),
         ...(replaced ? [{ key: 'Replaces', value: 'the request by ' + person(replaced.by).name + ' on ' + liveDate(replaced.date) }] : [])
       ],
       status: 'pending',
@@ -1063,7 +1092,7 @@ router.use(v1Path, (req, res, next) => {
 })
 
 router.get(v1Path + '/reset', (req, res) => {
-  for (const key of ['v1Requests', 'v1ClaimBanner', 'v1Value', 'v1Value-day', 'v1Value-month', 'v1Value-year', 'v1Note', 'v1Decision', 'v1ApproveNote', 'v1RejectNote']) {
+  for (const key of ['v1Requests', 'v1ClaimBanner', 'v1Value', 'v1Value-day', 'v1Value-month', 'v1Value-year', 'v1AskedBy', 'v1Note', 'v1Decision', 'v1ApproveNote', 'v1RejectNote']) {
     delete req.session.data[key]
   }
   res.redirect(v1Path + '/')
@@ -1114,6 +1143,7 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
   }
   const answer = name => formAnswer(req, name)
   const note = answer('v1Note')
+  const askedBy = answer('v1AskedBy')
   const errors = {}
   let value
   if (field.type === 'date') {
@@ -1139,6 +1169,12 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
   if (!errors.v1Value && value === field.value) {
     errors.v1Value = (field.type === 'radios' ? 'Select a different ' : 'Enter a different ') + field.name + ', or select Cancel'
   }
+  if (!changeAskedBy[askedBy]) {
+    errors.v1AskedBy = 'Select who asked for this change'
+  }
+  if (!note) {
+    errors.v1Note = 'Enter the reason for the change'
+  }
   if (Object.keys(errors).length) {
     return renderV1Change(res, field, { errors, values: req.body })
   }
@@ -1154,6 +1190,7 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
     by: res.locals.v1UserKey,
     date: todayInLondon(),
     time: v1TimeNow(),
+    askedBy,
     note,
     status: 'pending'
   }
@@ -1162,7 +1199,7 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
     request
   ]
   data.v1ClaimBanner = { action: 'requested', name: field.name, replaced: Boolean(field.pending) }
-  for (const key of ['v1Value', 'v1Value-day', 'v1Value-month', 'v1Value-year', 'v1Note']) {
+  for (const key of ['v1Value', 'v1Value-day', 'v1Value-month', 'v1Value-year', 'v1AskedBy', 'v1Note']) {
     delete data[key]
   }
   res.redirect(v1Path + '/claim-details')

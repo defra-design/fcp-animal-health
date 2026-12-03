@@ -39,7 +39,8 @@
 // team lead decision.
 //
 // Requests are changes to the claim that back office users asked for, for
-// a team lead to approve. They use the 2.0 personas (data/personas.js):
+// a team lead to approve. askedBy says who asked for the change: 'customer'
+// or 'internal' (RPA staff), as in routes.js changeAskedBy. They use the 2.0 personas (data/personas.js):
 // case officers Helen Marsh and Leila Haddad, and team lead Mei Chen. Each
 // has id, fieldId, from, to, by (persona key), date, time, note and status
 // ('pending', 'approved', 'rejected' or 'superseded'). Decided ones have
@@ -103,6 +104,7 @@ module.exports = {
       by: 'helenMarsh',
       date: '2026-10-20',
       time: '10:12:31',
+      askedBy: 'customer',
       note: 'The vet’s practice emailed to say the RCVS number was mistyped on the claim.',
       status: 'approved',
       decision: { by: 'teamLead', date: '2026-10-20', time: '14:03:11', note: '' }
@@ -115,6 +117,7 @@ module.exports = {
       by: 'leilaHaddad',
       date: '2026-10-28',
       time: '11:30:05',
+      askedBy: 'internal',
       note: 'Adding the vet’s surname.',
       status: 'rejected',
       decision: { by: 'teamLead', date: '2026-10-28', time: '16:45:40', note: 'The vet summary only gives Amelia. Check the RCVS register before changing it.' }
@@ -127,6 +130,7 @@ module.exports = {
       by: 'helenMarsh',
       date: '2026-11-24',
       time: '09:41:52',
+      askedBy: 'internal',
       note: 'The date of visit is after the claim date. The vet summary says 14 October.',
       status: 'pending'
     }

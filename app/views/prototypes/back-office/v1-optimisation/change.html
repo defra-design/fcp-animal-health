@@ -27,8 +27,12 @@
   deliberate and avoids saving the old value by mistake. (GOV.UK's "check
   answers" advice to pre-fill is for users changing their own answers.)
 
-  The note is optional (Steve's decision, 26 November 2026), so the label
-  says "(optional)", as GOV.UK advises.
+  "Who asked for this change?" records whether the customer (the farmer,
+  or someone acting for them) or RPA staff asked for it. The reason for the
+  change is required, and its hint asks for as much detail as possible, as
+  the team lead sees it when approving and it is kept in the history.
+  (Steve's decisions, 3 December 2026. Until then the note was optional.)
+  GOV.UK does not mark required fields, only optional ones.
 
   Every change needs a team lead's approval, so the button says "Send for
   approval" rather than the live service's "Confirm and continue". It
@@ -138,9 +142,23 @@
           }) }}
         {% endif %}
 
+        {% set askedByItems = [] %}
+        {% for key, option in changeAskedBy %}
+          {% set askedByItems = (askedByItems.push({ value: key, text: option.text, hint: { text: option.hint }, checked: values and values.v1AskedBy == key }), askedByItems) %}
+        {% endfor %}
+        {{ govukRadios({
+          idPrefix: "v1AskedBy",
+          name: "v1AskedBy",
+          fieldset: {
+            legend: { text: "Who asked for this change?", classes: "govuk-fieldset__legend--s" }
+          },
+          items: askedByItems,
+          errorMessage: { text: errors.v1AskedBy } if errors and errors.v1AskedBy
+        }) }}
+
         {{ govukTextarea({
-          label: { text: "Note (optional)", classes: "govuk-label--s" },
-          hint: { text: "Why is this change being made? It shows in the claim history." },
+          label: { text: "Reason for the change", classes: "govuk-label--s" },
+          hint: { text: "Say how the change came about and why it is needed, in as much detail as you can. The team lead who approves it will see this, and it is kept in the claim history." },
           id: "v1Note",
           name: "v1Note",
           rows: 3,

@@ -68,8 +68,8 @@ module.exports = [
   {
     type: 'Screen',
     title: 'Check your changes',
-    description: 'Check answers page for changing claim details. The user changes one or more details, then saves them at once, or sends them for team lead approval, as one entry in the claim history. Warns when the changes replace a request waiting for approval.',
-    version: '1.1',
+    description: 'Check answers page for changing claim details. The user changes one or more details, then saves them at once, or sends them for team lead approval, as one entry in the claim history. Warns when the changes replace a request waiting for approval. Asks who asked for the changes, and the reason is required.',
+    version: '1.2',
     lastUpdated: '2026-12-03',
     project: 'Back office 2.0 optimisation',
     stage: 'Draft',
@@ -309,8 +309,8 @@ module.exports = [
     type: 'Screen',
     title: 'Update a claim detail',
     description: 'A page of its own for changing the date of visit, vet’s name, vet’s RCVS number or test result, showing the current value, with a note saying why, instead of a form in the middle of the claim. Every change is sent to a team lead for approval, and replaces any change still waiting.',
-    version: '1.0',
-    lastUpdated: '2026-11-26',
+    version: '1.1',
+    lastUpdated: '2026-12-03',
     project: 'Back office 1.0 optimisation',
     url: '/prototypes/back-office/v1-optimisation/change/date-of-visit'
   },
@@ -319,7 +319,7 @@ module.exports = [
     title: 'Review a change',
     description: 'Where a team lead approves or rejects a change a case officer asked for: the current and proposed values, who asked, when and their note. Rejecting needs a reason.',
     version: '1.0',
-    lastUpdated: '2026-11-26',
+    lastUpdated: '2026-12-03',
     project: 'Back office 1.0 optimisation',
     url: '/prototypes/back-office/v1-optimisation/review'
   },

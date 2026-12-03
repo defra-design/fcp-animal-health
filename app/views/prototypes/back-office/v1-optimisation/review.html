@@ -56,7 +56,8 @@
           { key: { text: "Proposed value" }, value: { text: toValue } },
           { key: { text: "Requested by" }, value: { html: requester.name + "<br>" + requester.role } },
           { key: { text: "Requested on" }, value: { text: (request.date | liveDate) + " at " + request.time } },
-          { key: { text: "Note" }, value: { text: request.note or "No note" } },
+          { key: { text: "Asked for by" }, value: { text: changeAskedBy[request.askedBy].text if changeAskedBy[request.askedBy] else "Not recorded" } },
+          { key: { text: "Reason" }, value: { text: request.note or "No reason given" } },
           { key: { text: "Status" }, value: { html: govukTag(statusTags[request.status]) } }
         ]
       }) }}

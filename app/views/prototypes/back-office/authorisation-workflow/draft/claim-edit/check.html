@@ -30,8 +30,12 @@
      batch being replaced, and who asked for it, so the user can include
      any that are still needed. (Added 3 December 2026.)
 
-  The reason is optional, so its label says "(optional)", as GOV.UK
-  advises (aligned with Back office 1.0 on 3 December 2026).
+  "Who asked for these changes?" records whether the customer (the farmer,
+  or someone acting for them) or RPA staff asked for them. The reason is
+  required, and its hint asks for as much detail as possible, as the team
+  lead sees it when approving and it is kept in the claim history. Both
+  have errors if missing. (Steve's decisions, 3 December 2026, the same as
+  the Back office 1.0 change page. Until then the reason was optional.)
 
   Which changes need approval is set in app/views/prototypes/back-office/data/claim-edit-fields.js. A
   case officer's change to the test result, date of visit or date of
@@ -53,7 +57,6 @@
   - Which changes need team lead approval.
   - Whether a team lead can approve some changes in a batch and reject
     others. This design assumes they approve or reject the whole batch.
-  - Whether the reason is required.
   - Whether a new change should replace a whole waiting batch, or only the
     change to the same detail.
 #}
@@ -92,6 +95,14 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      {% if errors %}
+        {% set errorList = [] %}
+        {% for key, message in errors %}
+          {% set errorList = (errorList.push({ text: message, href: "#" + key }), errorList) %}
+        {% endfor %}
+        {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
+      {% endif %}
+
       <span class="govuk-caption-l">Claim {{ claimNumber }}</span>
       <h1 class="govuk-heading-l">Check your changes</h1>
 
@@ -117,11 +128,28 @@
             }) }}
           {% endif %}
 
+          {% set several = claimChanges | length > 1 %}
+          {% set askedByItems = [] %}
+          {% for key, option in changeAskedBy %}
+            {% set askedByItems = (askedByItems.push({ value: key, text: option.text, hint: { text: option.hint }, checked: values and values.claimEditAskedBy == key }), askedByItems) %}
+          {% endfor %}
+          {{ govukRadios({
+            idPrefix: "claimEditAskedBy",
+            name: "claimEditAskedBy",
+            fieldset: {
+              legend: { text: "Who asked for these changes?" if several else "Who asked for this change?", classes: "govuk-fieldset__legend--m" }
+            },
+            items: askedByItems,
+            errorMessage: { text: errors.claimEditAskedBy } if errors and errors.claimEditAskedBy
+          }) }}
+
           {{ govukTextarea({
             name: "claimEditReason",
             id: "claimEditReason",
-            label: { text: "Reason for the changes (optional)", classes: "govuk-label--m" },
-            hint: { text: "This is recorded in the claim history." }
+            label: { text: "Reason for the changes" if several else "Reason for the change", classes: "govuk-label--m" },
+            hint: { text: "Say how " + ("the changes" if several else "the change") + " came about and why " + ("they are" if several else "it is") + " needed, in as much detail as you can. " + (("The team lead who approves " + ("them" if several else "it") + " will see this, and it is kept in the claim history.") if needsApproval else "This is kept in the claim history.") },
+            value: values.claimEditReason if values,
+            errorMessage: { text: errors.claimEditReason } if errors and errors.claimEditReason
           }) }}
 
           <div class="govuk-button-group">

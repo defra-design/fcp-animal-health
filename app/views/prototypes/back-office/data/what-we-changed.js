@@ -93,7 +93,8 @@ module.exports = [
         { text: 'Each detail has its own page, showing the current value, with the new value starting empty, as in Back office 1.0. The vet’s name and RCVS number now have a page each.', added: '2026-12-03' },
         { text: 'The new test result is a single checkbox with the other result, so the user actively makes the change.', added: '2026-12-03' },
         { text: 'Errors if the new value is missing, not a real date, the same as now, or a herd CPH in the wrong format.', added: '2026-12-03' },
-        { text: 'The reason is optional, and says so. If the changes replace a request waiting for approval, check your changes warns who asked for what.', added: '2026-12-03' }
+        { text: 'Check your changes asks who asked for the changes, the customer or RPA staff, and the reason is required, with a hint asking for as much detail as possible. Both show in the history and to the team lead.', added: '2026-12-03' },
+        { text: 'If the changes replace a request waiting for approval, check your changes warns who asked for what.', added: '2026-12-03' }
       ]
     },
     {
