@@ -24,10 +24,20 @@
      and one success banner. If any change needs team lead approval, the
      whole batch does, and the button says "Send for approval" instead.
   6. "Cancel and discard changes" clears the unsaved changes.
+  7. If a change is to a detail that already has a change waiting for
+     approval, the new batch replaces (supersedes) that whole waiting
+     batch, as in Back office 1.0. Warning text lists every change in the
+     batch being replaced, and who asked for it, so the user can include
+     any that are still needed. (Added 3 December 2026.)
 
-  Which changes need approval is set in app/views/prototypes/back-office/data/claim-edit-fields.js. The
-  test result and date of visit need approval, as they can change whether
-  the claim is eligible. This is illustrative: to confirm with the BA.
+  The reason is optional, so its label says "(optional)", as GOV.UK
+  advises (aligned with Back office 1.0 on 3 December 2026).
+
+  Which changes need approval is set in app/views/prototypes/back-office/data/claim-edit-fields.js. A
+  case officer's change to the test result, date of visit or date of
+  sampling needs approval, as they can change whether the claim is
+  eligible. Team leads change them straight away. This is illustrative: to
+  confirm with the BA.
 
   Open draft/claim-edit/reset to clear unsaved changes and saved batches
   and start again.
@@ -44,6 +54,8 @@
   - Whether a team lead can approve some changes in a batch and reject
     others. This design assumes they approve or reject the whole batch.
   - Whether the reason is required.
+  - Whether a new change should replace a whole waiting batch, or only the
+    change to the same detail.
 #}
 
 {% set draftPath = "/prototypes/back-office/authorisation-workflow/draft" %}
@@ -89,6 +101,16 @@
         {{ govukSummaryList({ rows: rows }) }}
 
         <form method="post" novalidate>
+          {% for request in claimChangesSupersede %}
+            {% set requestChanges = [] %}
+            {% for change in request.changes %}
+              {% set requestChanges = (requestChanges.push(claimField[change.id].name + " to " + ((change.to | govukDate) if change.type == "date" else change.to)), requestChanges) %}
+            {% endfor %}
+            {{ govukWarningText({
+              text: ("You" if request.by == signedInUserKey else personas[request.by].fullName) + " asked on " + (request.date | govukDate) + " to change the " + requestChanges | join(" and the ") + ". It is waiting for approval. Your changes replace that whole request, so change any of those details again if they are still needed."
+            }) }}
+          {% endfor %}
+
           {% if needsApproval %}
             {{ govukInsetText({
               text: "These changes need approval from a team lead, because they include a change to the " + approvalLabels | join(" and the ") + ". The claim will not change until they are approved."
@@ -98,7 +120,7 @@
           {{ govukTextarea({
             name: "claimEditReason",
             id: "claimEditReason",
-            label: { text: "Reason for the changes", classes: "govuk-label--m" },
+            label: { text: "Reason for the changes (optional)", classes: "govuk-label--m" },
             hint: { text: "This is recorded in the claim history." }
           }) }}
 

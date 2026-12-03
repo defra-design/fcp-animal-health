@@ -35,11 +35,19 @@
        guidance says to show one notification banner at a time
      - one history row lists every change, from and to, with the reason
      - if the changes need team lead approval, the claim keeps its saved
-       values, the history's Status column shows them as Pending, the
-       in check banner says so, and no Change links show until a team lead
-       approves or rejects them, on draft/review-change. Approved changes
-       then show the new values. The history shows the decision, who made
-       it and when, and the team lead's notes.
+       values. Each detail waiting shows "Current", "Proposed" and a
+       "Pending approval" tag, as in Back office 1.0. The history's Status
+       column shows the batch as Pending, and the in check banner says
+       so. A team lead approves or rejects it on draft/review-change, from
+       the change log or the Review link next to the detail. Team leads
+       only see Review on changes they did not make. Approved changes then
+       show the new values. The history shows the decision, who made it
+       and when, and the team lead's notes.
+     - Change links stay while changes wait. A new change to a detail that
+       is waiting replaces (supersedes) the waiting batch, and the history
+       shows it as Superseded, saying whose change replaced it. Until 3
+       December 2026 the claim was locked until a team lead decided.
+     The signed-in user comes from "Sign in as" on the 2.0 project index.
      Change links do not show on a withdrawn claim.
   8. "Withdraw claim" opens draft/withdraw-claim.html, which sends a
      request to withdraw the claim for team lead approval (Olayinka
@@ -156,8 +164,9 @@
   {% set withdrawalRejected = claimWithdrawalLatest if (claimWithdrawalLatest and claimWithdrawalLatest.status == "rejected" and not withdrawal) else false %}
 
   {# Claim details can only be changed while the claim is in check and no
-     changes or withdrawal are waiting for approval #}
-  {% set canEdit = claimStatus == "inCheck" and not claimWaitingForApproval and not withdrawalPending %}
+     withdrawal is waiting for approval. Changes waiting for approval do not
+     stop new ones: a new change supersedes them. #}
+  {% set canEdit = claimStatus == "inCheck" and not withdrawalPending %}
   {% set bannerType = "" %}
 
   {# Flags on this claim and its agreement. They show in the blue banner,
@@ -201,12 +210,15 @@
       {% elif claimEditBanner.status == "withdrawal" %}
         <h3 class="govuk-notification-banner__heading">Withdrawal sent for approval</h3>
         <p class="govuk-body">A team lead needs to approve it before the claim is withdrawn. <a class="govuk-notification-banner__link" href="#claim-history">View the request in the claim history</a>.</p>
+      {% elif claimEditBanner.status == "decision" %}
+        <h3 class="govuk-notification-banner__heading">You {{ claimEditBanner.decision }} the change: {{ claimEditBanner.summary }}</h3>
+        <p class="govuk-body">{{ "The claim is updated, and " if claimEditBanner.decision == "approved" else "The claim has not changed, and " }}{{ personas[claimEditBanner.by].fullName }} can see your decision in the claim history. <a class="govuk-notification-banner__link" href="#claim-history">View the claim history</a>.</p>
       {% elif claimEditBanner.status == "pending" %}
         <h3 class="govuk-notification-banner__heading">{{ changeCount }} sent for approval</h3>
-        <p class="govuk-body">A team lead needs to approve them before the claim changes. <a class="govuk-notification-banner__link" href="#claim-history">View the claim history</a>.</p>
+        <p class="govuk-body">A team lead needs to approve them before the claim changes.{% if claimEditBanner.replaced %} They replace the changes that were waiting for approval.{% endif %} <a class="govuk-notification-banner__link" href="#claim-history">View the claim history</a>.</p>
       {% else %}
         <h3 class="govuk-notification-banner__heading">{{ changeCount }} saved</h3>
-        <p class="govuk-body"><a class="govuk-notification-banner__link" href="#claim-history">View the changes in the claim history</a>.</p>
+        <p class="govuk-body">{% if claimEditBanner.replaced %}They replace the changes that were waiting for approval. {% endif %}<a class="govuk-notification-banner__link" href="#claim-history">View the changes in the claim history</a>.</p>
       {% endif %}
     {% endset %}
   {% elif claimStatus == "withdrawn" %}
@@ -227,7 +239,7 @@
         <p class="govuk-body">A request to withdraw this claim was rejected on {{ withdrawalRejected.decision.date | govukDate }}. The claim history says why.</p>
       {% endif %}
       {% if claimWaitingForApproval %}
-        <p class="govuk-body">Changes to the claim details are waiting for approval from a team lead. You cannot make other changes until they are approved or rejected.</p>
+        <p class="govuk-body">Changes to the claim details are waiting for approval from a team lead. They are marked “Pending approval” below. A new change to the same detail replaces the change that is waiting.</p>
       {% elif claimChanges | length %}
         <p class="govuk-body">You have {{ claimChanges | length }} unsaved {{ "change" if claimChanges | length == 1 else "changes" }}. <a class="govuk-notification-banner__link" href="{{ draftPath }}/claim-edit/check">Check and save your changes</a>.</p>
       {% endif %}
@@ -268,7 +280,8 @@
   {% set approvalStatuses = {
     pending: { text: "Pending", classes: "govuk-tag--yellow" },
     approved: { text: "Approved", classes: "govuk-tag--green" },
-    rejected: { text: "Rejected", classes: "govuk-tag--red" }
+    rejected: { text: "Rejected", classes: "govuk-tag--red" },
+    superseded: { text: "Superseded", classes: "govuk-tag--grey" }
   } %}
   {# Events made in the prototype. On draft/claim-withdrawn, the example
      withdrawal replaces any withdrawal requests made in the prototype. #}
@@ -342,6 +355,7 @@
       {% if approval %}
         {{ govukTag(approval) }}
         {% if batch.decision %}<br><span class="govuk-hint">by {{ personas[batch.decision.by].fullName }}, {{ batch.decision.date | govukShortDate }}{{ (" " + (batch.decision.time | govukTime)) if batch.decision.time }}</span>{% endif %}
+        {% if batch.replacedBy %}<br><span class="govuk-hint">replaced by {{ personas[batch.replacedBy.by].fullName }}’s change, {{ batch.replacedBy.date | govukShortDate }}{{ (" " + (batch.replacedBy.time | govukTime)) if batch.replacedBy.time }}</span>{% endif %}
       {% endif %}
     {% endset %}
     {% set batchRows = (batchRows.push([
@@ -406,7 +420,7 @@
         { field: "vetRcvs" },
         { key: "PI hunt", text: "Yes" },
         { key: "PI hunt done on all cattle in herd", text: "Yes" },
-        { key: "Date of sampling", text: "10 December 2025" },
+        { field: "dateOfSampling" },
         { field: "urn" },
         { field: "testResult" },
         { key: "Biosecurity assessment", text: "Yes" }
@@ -415,14 +429,29 @@
       {% for spec in detailSpecs %}
         {% if spec.field %}
           {% set field = claimField[spec.field] %}
+          {% if field.pending %}
+            {# The saved value, then the one waiting for approval, as in
+               Back office 1.0 #}
+            {% set pendingHtml %}
+              <p class="govuk-body govuk-!-margin-bottom-1">Current: {{ (field.current | govukDate) if field.type == "date" else field.current }}</p>
+              <p class="govuk-body govuk-!-margin-bottom-2">Proposed: {{ (field.pending.to | govukDate) if field.type == "date" else field.pending.to }}</p>
+              {{ govukTag({ text: "Pending approval", classes: "govuk-tag--yellow" }) }}
+            {% endset %}
+            {% set fieldValue = { html: pendingHtml } %}
+          {% else %}
+            {% set fieldValue = { text: (field.current | govukDate) if field.type == "date" else field.current } %}
+          {% endif %}
+          {% set actionItems = [] %}
+          {% if field.pending and isTeamLead and field.pending.batch.by != signedInUserKey %}
+            {% set actionItems = (actionItems.push({ href: draftPath + "/review-change/" + (field.pending.batch.id | urlencode) + "?from=claim", text: "Review", visuallyHiddenText: "change to " + field.name }), actionItems) %}
+          {% endif %}
+          {% if canEdit %}
+            {% set actionItems = (actionItems.push({ href: draftPath + "/claim-edit/" + field.page, text: "Change", visuallyHiddenText: field.name }), actionItems) %}
+          {% endif %}
           {% set detailRows = (detailRows.push({
             key: { text: field.label },
-            value: { text: (field.current | govukDate) if field.type == "date" else field.current },
-            actions: {
-              items: [
-                { href: draftPath + "/claim-edit/" + field.page, text: "Change", visuallyHiddenText: field.name }
-              ]
-            } if canEdit else {}
+            value: fieldValue,
+            actions: { items: actionItems } if actionItems | length else {}
           }), detailRows) %}
         {% else %}
           {% set detailRows = (detailRows.push({

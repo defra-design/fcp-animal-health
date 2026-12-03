@@ -16,7 +16,11 @@
 
   The fields come from app/views/prototypes/back-office/data/claim-edit-fields.js, available as
   claimField, for example claimField.vetName.value. value is the unsaved
-  change if there is one, otherwise the saved value.
+  change if there is one, otherwise the saved value. current is the saved
+  value.
+
+  Pages can pass errors (by field id), shown in an error summary above the
+  form. A date field's link goes to its day input.
 
   Built only with GOV.UK Frontend macros and classes. No bespoke CSS, HTML
   components or JS.
@@ -33,6 +37,16 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      {% if errors %}
+        {% set errorList = [] %}
+        {% for key, message in errors %}
+          {% set errorList = (errorList.push({ text: message, href: "#" + key + ("-day" if field and field.type == "date" else "") }), errorList) %}
+        {% endfor %}
+        {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
+      {% endif %}
+
+      {% block beforeForm %}{% endblock %}
+
       <form method="post" novalidate>
         {% block fields %}{% endblock %}
 

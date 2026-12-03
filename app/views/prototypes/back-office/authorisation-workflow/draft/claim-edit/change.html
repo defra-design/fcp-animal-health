@@ -1,0 +1,156 @@
+{% extends "prototypes/back-office/layouts/claim-edit.html" %}
+
+{#
+  Notes on design mock
+  ====================
+
+  Authorisation workflow: change a claim detail (draft v2)
+
+  One page for each claim detail with a Change link, for example
+  draft/claim-edit/date-of-visit or claim-edit/test-result. routes.js
+  renders this template with field, the claim field from
+  app/views/prototypes/back-office/data/claim-edit-fields.js. Aligned with
+  the Back office 1.0 change page (v1-optimisation/change.html) on 3
+  December 2026:
+
+  - The page shows the current value as text, then asks for the new value.
+    The new value starts empty: the user is correcting someone else's
+    answer, so an empty field makes the change deliberate, and avoids
+    saving the old value by mistake. It is pre-filled only with the user's
+    own unsaved change, when they come back from check your changes, as
+    GOV.UK check answers guidance advises.
+  - Text fields have a text input and dates a date input. The test result
+    is only Positive or Negative, so it is a single checkbox with the other
+    result: ticking it means the user actively makes the change.
+  - If a case officer's change to this detail needs a team lead's approval,
+    the page says so. Team leads change it straight away.
+  - If the detail has a change waiting for approval, warning text says who
+    asked for what, and when, and that sending this change replaces it. If
+    that request changes other details too, it says so, as the whole
+    request is replaced.
+  - Errors: nothing entered, a date that is not real, the same value as
+    now, or a herd CPH in the wrong format.
+
+  The vet's name and RCVS number used to share a page. They have a page
+  each now, as a page with 2 empty fields would not say which to change.
+
+  Continue stores the answer as an unsaved change and goes to check your
+  changes (draft/claim-edit/check.html), as before. The reason for the
+  changes is asked there, once.
+
+  Part of the change claim details flow: see layouts/claim-edit.html.
+
+  Built only with GOV.UK Frontend macros and classes.
+#}
+
+{% set pageName = ("Error: " if errors else "") + "Update " + field.name %}
+
+{% block beforeForm %}
+  {% set isDate = field.type == "date" %}
+
+  <h1 class="govuk-heading-l">
+    <span class="govuk-caption-l">Claim {{ claimNumber }}</span>
+    Update {{ field.name }}
+  </h1>
+
+  {% if field.needsApproval %}
+    <p class="govuk-body">A team lead needs to approve this change before the claim is updated.</p>
+  {% endif %}
+
+  <p class="govuk-body">Current {{ field.name }}: <strong>{{ (field.current | govukDate) if isDate else field.current }}</strong></p>
+
+  {% if field.pending %}
+    {% set request = field.pending.batch %}
+    {% set others = [] %}
+    {% for change in request.changes %}
+      {% if change.id != field.id %}
+        {% set others = (others.push(claimField[change.id].name), others) %}
+      {% endif %}
+    {% endfor %}
+    {% set asker = "You" if request.by == signedInUserKey else personas[request.by].fullName %}
+    {% set warningText = asker + " asked to change this to " + ((field.pending.to | govukDate) if isDate else field.pending.to) + " on " + (request.date | govukDate) + ". It is waiting for approval." %}
+    {% if others | length %}
+      {% set warningText = warningText + " The same request changes the " + others | join(" and the ") + ". If you send a change, it replaces the whole request." %}
+    {% else %}
+      {% set warningText = warningText + " If you send a change, it replaces " + ("your earlier one." if request.by == signedInUserKey else "theirs.") %}
+    {% endif %}
+    {{ govukWarningText({ text: warningText }) }}
+  {% endif %}
+{% endblock %}
+
+{% block fields %}
+  {% set hasError = errors and errors.claimEditValue %}
+  {% set errorMessage = { text: errors.claimEditValue } if hasError else false %}
+  {# Pre-fill only with the user's own unsaved change, or their answer
+     after an error #}
+  {% set answer = values.claimEditValue if values else (field.value if field.changed else "") %}
+
+  {% if field.type == "date" %}
+    {% if values %}
+      {% set day = values["claimEditValue-day"] %}
+      {% set month = values["claimEditValue-month"] %}
+      {% set year = values["claimEditValue-year"] %}
+    {% elif field.changed %}
+      {% set parts = field.value.split("-") %}
+      {% set year = parts[0] %}
+      {% set month = parts[1] | int %}
+      {% set day = parts[2] | int %}
+    {% endif %}
+    {{ govukDateInput({
+      id: "claimEditValue",
+      namePrefix: "claimEditValue",
+      fieldset: {
+        legend: { text: "New " + field.name, classes: "govuk-fieldset__legend--s" }
+      },
+      hint: { text: "For example, 27 3 2026" },
+      errorMessage: errorMessage,
+      items: [
+        { name: "day", classes: "govuk-input--width-2" + (" govuk-input--error" if hasError), value: day },
+        { name: "month", classes: "govuk-input--width-2" + (" govuk-input--error" if hasError), value: month },
+        { name: "year", classes: "govuk-input--width-4" + (" govuk-input--error" if hasError), value: year }
+      ]
+    }) }}
+  {% elif field.type == "radios" %}
+    {# Only the options it can change to. With one, such as Positive to
+       Negative, it is a single checkbox, so the user still makes the
+       change themselves by ticking it. #}
+    {% set items = [] %}
+    {% for option in field.options %}
+      {% if option != field.current %}
+        {% set items = (items.push({ value: option, text: option, checked: answer == option }), items) %}
+      {% endif %}
+    {% endfor %}
+    {% if items | length == 1 %}
+      {{ govukCheckboxes({
+        idPrefix: "claimEditValue",
+        name: "claimEditValue",
+        fieldset: {
+          legend: { text: "New " + field.name, classes: "govuk-fieldset__legend--s" }
+        },
+        items: items,
+        errorMessage: errorMessage
+      }) }}
+    {% else %}
+      {{ govukRadios({
+        idPrefix: "claimEditValue",
+        name: "claimEditValue",
+        fieldset: {
+          legend: { text: "New " + field.name, classes: "govuk-fieldset__legend--s" }
+        },
+        items: items,
+        errorMessage: errorMessage
+      }) }}
+    {% endif %}
+  {% else %}
+    {{ govukInput({
+      label: { text: "New " + field.name, classes: "govuk-label--s" },
+      hint: { text: field.hint } if field.hint,
+      id: "claimEditValue",
+      name: "claimEditValue",
+      value: answer,
+      classes: "govuk-input--width-20",
+      spellcheck: false,
+      errorMessage: errorMessage
+    }) }}
+  {% endif %}
+{% endblock %}

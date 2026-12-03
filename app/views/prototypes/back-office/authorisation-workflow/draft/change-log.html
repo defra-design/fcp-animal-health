@@ -33,8 +33,9 @@
        history, to keep rows short.
      - Made by: name, linking to the user, with their role at the time of
        the change (the internalBy macro). Assisted Digital shows as text.
-     - Status: Pending, Approved or Rejected, with "Waiting for a team lead"
-       or who decided and when below. Changes that did not need approval
+     - Status: Pending, Approved, Rejected or Superseded, with "Waiting
+       for a team lead", who decided and when, or whose change replaced it
+       (from 3 December 2026), below. Changes that did not need approval
        say "No approval needed", with no tag.
      No Action column. The number is the link. Pending rows have a
      "Review" link under the status, to draft/review-change, where a team
@@ -158,12 +159,13 @@
   {% set approvalTags = {
     pending: { text: "Pending", classes: "govuk-tag--yellow" },
     approved: { text: "Approved", classes: "govuk-tag--green" },
-    rejected: { text: "Rejected", classes: "govuk-tag--red" }
+    rejected: { text: "Rejected", classes: "govuk-tag--red" },
+    superseded: { text: "Superseded", classes: "govuk-tag--grey" }
   } %}
 
   {# Rows that match the filters, and how many changes are pending overall #}
   {# Sort order for the Status column: waiting for approval first #}
-  {% set statusOrder = { "pending": "1", "rejected": "2", "approved": "3", "none": "4" } %}
+  {% set statusOrder = { "pending": "1", "rejected": "2", "approved": "3", "superseded": "4", "none": "5" } %}
 
   {% set rows = [] %}
   {% set pending = [] %}
@@ -200,12 +202,14 @@
           <span class="govuk-hint">
             {%- if entry.approval == "pending" -%}
               Waiting for a team lead
+            {%- elif entry.approval == "superseded" -%}
+              replaced by {{ personas[entry.supersededBy.by].fullName if entry.supersededBy else "a newer change" }}{{ (", " + (entry.supersededBy.date | govukShortDate)) if entry.supersededBy }}
             {%- else -%}
               by {{ decider.fullName }}, {{ entry.decidedDate | govukShortDate }}{{ (" " + (entry.decidedTime | govukTime)) if entry.decidedTime }}
             {%- endif -%}
           </span><br>
           <a class="govuk-link" href="{{ draftPath }}/review-change/{{ entry.id | urlencode }}">
-            {{- "Review" if entry.approval == "pending" else "View decision" -}}
+            {{- "Review" if entry.approval == "pending" else ("View change" if entry.approval == "superseded" else "View decision") -}}
             <span class="govuk-visually-hidden">: {{ entry.summary }}, {{ entry.record.number }}</span>
           </a>
         {% endif %}
@@ -301,6 +305,7 @@
             { value: "pending", text: "Waiting for approval" },
             { value: "approved", text: "Approved" },
             { value: "rejected", text: "Rejected" },
+            { value: "superseded", text: "Superseded" },
             { value: "none", text: "No approval needed" }
           ]
         }) }}

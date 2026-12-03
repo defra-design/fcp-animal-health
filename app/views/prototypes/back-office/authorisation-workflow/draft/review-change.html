@@ -28,7 +28,14 @@
   "View decision" in the change log opens it.
 
   A team lead cannot review their own change. The page says so instead of
-  showing the form.
+  showing the form. Case officers see the change, but not the form.
+
+  Since 3 December 2026 the reviewer is the signed-in user, from "Sign in
+  as" on the 2.0 project index, not always Mei Chen. Team leads can also
+  open this page from the Review link next to a detail on the claim
+  (?from=claim). Then the back link, Cancel and Save decision go back to
+  the claim, with a success banner there. A change replaced by a newer one
+  shows as Superseded, with no form.
 
   Claim withdrawal requests (from draft/withdraw-claim) are reviewed here
   too. Instead of a from and to table, the page shows the answers from
@@ -38,9 +45,7 @@
 
   Dates show the time too, as the history records the time of each event.
 
-  The signed-in user is Mei Chen, the team lead persona, as only team
-  leads can approve. In the live service only team leads would see the
-  Review link.
+  In the live service only team leads would see the Review link.
 
   Errors use the GOV.UK error summary and error messages: no decision
   chosen, or rejected without notes.
@@ -66,10 +71,9 @@
 {% from "prototypes/back-office/includes/authorisation-workflow-macros.html" import roleOn %}
 
 {% set draftPath = "/prototypes/back-office/authorisation-workflow/draft" %}
-{% set signedInUser = personas[reviewer] %}
 {% set pageName = ("Error: " if errors else "") + (design.title if design else "Review a change") %}
 {% set navActive = "changeLog" %}
-{% set backLinkHref = draftPath + "/change-log" %}
+{% set backLinkHref = draftPath + ("/claim-details" if fromClaim else "/change-log") %}
 
 {% block content %}
   {% set usersPath = draftPath + "/users" %}
@@ -79,7 +83,8 @@
   {% set approvalTags = {
     pending: { text: "Pending", classes: "govuk-tag--yellow" },
     approved: { text: "Approved", classes: "govuk-tag--green" },
-    rejected: { text: "Rejected", classes: "govuk-tag--red" }
+    rejected: { text: "Rejected", classes: "govuk-tag--red" },
+    superseded: { text: "Superseded", classes: "govuk-tag--grey" }
   } %}
 
   {% set recordHtml %}
@@ -121,7 +126,11 @@
   {% if change.reason %}
     {% set summaryRows = (summaryRows.push({ key: { text: "Reason" }, value: { text: change.reason } }), summaryRows) %}
   {% endif %}
-  {% if change.approval != "pending" and change.approval != "none" %}
+  {% if change.approval == "superseded" %}
+    {% set summaryRows = (summaryRows.push(
+      { key: { text: "Status" }, value: { html: govukTag(approvalTags.superseded) + ((" by " + (personas[change.supersededBy.by].fullName | escape) + "’s change on " + (change.supersededBy.date | govukDate)) if change.supersededBy else "") } }
+    ), summaryRows) %}
+  {% elif change.approval != "pending" and change.approval != "none" %}
     {% set summaryRows = (summaryRows.push(
       { key: { text: "Decision" }, value: { html: govukTag(approvalTags[change.approval]) + " by " + (decider.fullName | escape) + " on " + (change.decidedDate | govukDate) + ((" at " + (change.decidedTime | govukTime)) if change.decidedTime else "") } }
     ), summaryRows) %}
@@ -156,6 +165,8 @@
           Change approved
         {%- elif change.approval == "rejected" -%}
           Change rejected
+        {%- elif change.approval == "superseded" -%}
+          Change superseded
         {%- else -%}
           Change
         {%- endif -%}
@@ -175,6 +186,8 @@
       {% if change.approval == "pending" %}
         {% if change.by == reviewer %}
           {{ govukInsetText({ text: "You made this change, so another team lead needs to review it." }) }}
+        {% elif not canReview %}
+          {{ govukInsetText({ text: "Only a team lead can approve or reject this change." }) }}
         {% else %}
           <form method="post" novalidate>
             {% set approveNotesHtml %}
@@ -229,7 +242,7 @@
           </form>
         {% endif %}
       {% else %}
-        <p class="govuk-body"><a class="govuk-link" href="{{ backLinkHref }}">Back to the change log</a></p>
+        <p class="govuk-body"><a class="govuk-link" href="{{ backLinkHref }}">{{ "Back to the claim" if fromClaim else "Back to the change log" }}</a></p>
       {% endif %}
     </div>
   </div>

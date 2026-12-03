@@ -67,6 +67,9 @@
     <a class="govuk-link govuk-link--inverse govuk-!-font-size-16 app-header-tool__link" href="{{ currentPath }}?widescreen={{ 'off' if widescreen else 'on' }}">Turn widescreen {{ "off" if widescreen else "on" }}</a>
   {%- endif -%}
 {% endset %}
+{# The signed-in user. On draft pages it comes from "Sign in as" on the
+   project index (routes.js sets signedInUser), and the name links back to
+   that list. Baseline pages always show Sanjay Mehta. #}
 {% set signedInUser = signedInUser or personas.caseOfficer %}
 
 {# The GOV.UK logo links to the Back office 2.0 optimisation index #}
@@ -96,7 +99,7 @@
     serviceUrl: changeLogHref,
     navigation: navigation,
     slots: {
-      end: '<p class="govuk-body govuk-!-margin-0">' + signedInUser.fullName + ' (' + signedInUser.organisation + ')<a class="govuk-link govuk-!-margin-left-4" href="#">Sign out</a></p>'
+      end: '<p class="govuk-body govuk-!-margin-0">' + (('<a class="govuk-link" href="' + workflowPath + '/#sign-in-as">' + signedInUser.fullName + '</a>') if draftPath else signedInUser.fullName) + ' (' + signedInUser.organisation + ')<a class="govuk-link govuk-!-margin-left-4" href="#">Sign out</a></p>'
     }
   }) }}
 {% endblock %}

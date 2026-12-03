@@ -174,6 +174,26 @@
         <li>The flags list no longer has “Create flag” or “Delete flag”, and has filters for what is flagged and who flagged it.</li>
       </ul>
 
+      <h2 class="govuk-heading-l">Aligned with Back office 1.0 (3 December 2026)</h2>
+      <p class="govuk-body">The <a class="govuk-link" href="/prototypes/back-office/v1-optimisation/notes">Back office 1.0 optimisation</a> designs settled how a back office user changes a claim detail. The 2.0 drafts now work the same way. 2.0 keeps what it already does better: “Check your changes” for several changes at once, the role of each user in the history, and the change log. Agreed by Steve Molesworth on 3 December 2026.</p>
+      <ul class="govuk-list">
+        <li><a class="govuk-link" href="{{ workflowPath }}/draft/claim-edit/test-result">Design<span class="govuk-visually-hidden">: update the follow-up test result</span></a></li>
+        <li><a class="govuk-link" href="{{ workflowPath }}/draft/claim-details">Design<span class="govuk-visually-hidden">: claim details</span></a></li>
+      </ul>
+      <ol class="govuk-list govuk-list--number">
+        <li><strong>Each detail has its own change page</strong>, showing “Current herd CPH: 12/254/1212”, then “New herd CPH”, starting empty. An empty field makes the change deliberate, and avoids saving the old value by mistake. It is only pre-filled with the user’s own unsaved change, when they come back from check your changes, as GOV.UK check answers guidance advises.</li>
+        <li><strong>The vet’s name and RCVS number have a page each.</strong> They shared a page, but a page with 2 empty fields would not say which one to change. The user can still change both, then check them together.</li>
+        <li><strong>The new test result is a single checkbox</strong> with the other result, for example “Negative” when it is Positive now. There is only one possible new value, and ticking it means the user actively makes the change.</li>
+        <li><strong>Errors:</strong> nothing entered, a date that is not real, the same value as now (“Enter a different herd CPH, or select Cancel”), or a herd CPH not in the format 12/345/6789. Before, the edit pages did not check anything.</li>
+        <li><strong>The date of sampling can be changed.</strong> The team agreed the design would include changes to the URN, date of sampling and herd CPH. A case officer’s change needs approval, as it affects eligibility. <a class="govuk-link" href="{{ workflowPath }}/who-can-change-what">Who can change what</a> is updated.</li>
+        <li><strong>The reason is optional</strong>, and its label says “(optional)”, as GOV.UK advises. It was optional before, without saying so.</li>
+        <li><strong>A detail waiting for approval shows “Current”, “Proposed” and a “Pending approval” tag</strong> on the claim. Before, the claim only showed the saved value, and the change was only in the history.</li>
+        <li><strong>Team leads see a “Review” link next to the change</strong> on the claim, as well as in the change log, and go back to the claim after deciding. They do not see it on their own changes.</li>
+        <li><strong>A new change replaces one that is waiting</strong>, rather than locking the claim until a team lead decides. The waiting change is “Superseded” in the history and the change log, which say whose change replaced it. The change page and check your changes warn who asked for what, and when. Changes are sent in batches, so a new change replaces the whole waiting batch, and the warning lists everything in it so the user can change those details again.</li>
+        <li><strong>Which changes need approval is unchanged.</strong> 2.0 keeps its per-detail rule: a case officer’s change to the date of visit, date of sampling or test result needs a team lead’s approval, and other changes save straight away. Team leads change any of them straight away, as on Who can change what. In 1.0, every change needs approval.</li>
+        <li><strong>Sign in as</strong> (a prototype tool): the 2.0 index now lists the case officers and the team lead, and the signed-in name in the header links back to it. Before, draft pages were always Sanjay Mehta, and the review page always Mei Chen.</li>
+      </ol>
+
       <h2 class="govuk-heading-l">Still to agree</h2>
       <ol class="govuk-list govuk-list--number">
         <li><strong>“Other” options on the withdrawal form:</strong> a farmer can ask for a withdrawal, but all 5 live reasons are data entry errors. The draft keeps “Other”, with a text box.</li>
@@ -181,7 +201,8 @@
         <li><strong>Claim statuses:</strong> we still need the full list. Is “waiting for withdrawal approval” a status of its own?</li>
         <li><strong>Selected for check, or being checked:</strong> about 1 in 4 claims is selected for checking. It would help to tell “selected for check” from “check in progress”, and perhaps to assign a check to a person. Parked for now, as it adds a lot.</li>
         <li><strong>Flags:</strong> whether the RPA wants claim flags as well as agreement flags, the list of flag types, and whether a case officer’s flag needs approval (the RPA backlog says so).</li>
-        <li><strong>Which details need approval:</strong> see <a class="govuk-link" href="{{ workflowPath }}/who-can-change-what">Who can change what</a>.</li>
+        <li><strong>Which details need approval:</strong> see <a class="govuk-link" href="{{ workflowPath }}/who-can-change-what">Who can change what</a>. The 1.0 designs ask for approval of every change.</li>
+        <li><strong>Replacing a waiting batch:</strong> should a new change replace the whole waiting batch, as the draft does, or only the change to the same detail? And should the person whose request was replaced be told?</li>
         <li><strong>The daily email:</strong> when it is sent, whether it goes to every team lead, and whether they can turn it off.</li>
         <li><strong>The farmer’s email:</strong> customer-facing wording for each withdrawal reason, and whether they can make a new claim for the same visit.</li>
         <li><strong>What the claim history shows:</strong> the draft also shows the user’s role at the time, the approval status, notes and what changed from and to. We think this helps audit.</li>

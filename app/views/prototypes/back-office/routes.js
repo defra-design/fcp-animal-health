@@ -187,9 +187,14 @@ const timeInLondon = () => new Date().toLocaleTimeString('en-GB', { hour: '2-dig
 const draftClaim = { kind: 'claim', number: 'FUBC-HJ9N-S5PK', claimType: 'Follow-up' }
 const draftAgreement = { kind: 'agreement', number: 'IAHW-NQG3-7WZY', sbi: '107204504' }
 
-// The signed-in user on draft pages: Sanjay Mehta, a case officer. Team lead
-// pages, such as review-change, set their own.
-const signedInUser = 'caseOfficer'
+// The signed-in user on draft pages: a persona key in session data
+// (awUser). The 2.0 project index has a "Sign in as" list, with links such
+// as draft/claim-details?awUser=teamLead (the Prototype Kit stores the
+// query string in session data). The default is Sanjay Mehta, a case
+// officer. Baseline (non-draft) pages always show Sanjay Mehta.
+const awUsers = ['caseOfficer', 'helenMarsh', 'leilaHaddad', 'teamLead']
+const awUserKey = data => awUsers.includes(data.awUser) ? data.awUser : 'caseOfficer'
+const isTeamLeadKey = key => roleOn(personas[key], todayInLondon()) === 'Back office team lead'
 
 // The role an internal persona had on a date (YYYY-MM-DD), from their role
 // history. Matches the roleOn macro in app/views/prototypes/back-office/includes/authorisation-workflow-macros.html.
@@ -271,15 +276,43 @@ function savedClaimValues (batches) {
 // Make the claim's fields, unsaved changes and batches available to every
 // draft page, as claimFields, claimField (by id), claimChanges,
 // claimChangesNeedApproval, claimEditBatches and claimWaitingForApproval
+// The "Sign in as" list, for the project index
+router.use('/prototypes/back-office/authorisation-workflow', (req, res, next) => {
+  res.locals.awUsers = awUsers.map(key => ({ key, name: personas[key].fullName, role: isTeamLeadKey(key) ? 'Team lead' : 'Case officer' }))
+  res.locals.awUserKey = awUserKey(req.session.data)
+  next()
+})
+
 router.use(draftPath, (req, res, next) => {
   const data = req.session.data
+  const userKey = awUserKey(data)
+  res.locals.signedInUser = personas[userKey]
+  res.locals.signedInUserKey = userKey
+  res.locals.isTeamLead = isTeamLeadKey(userKey)
+
   const edits = data.claimEdits || {}
   const batches = decidedBatches(data)
   const saved = savedClaimValues(batches)
 
+  // Each field's change waiting for approval, if there is one. Only one
+  // batch can wait for a field: a newer one supersedes it.
+  const pendingFor = id => {
+    const batch = batches.find(item => item.status === 'pending' && item.changes.some(change => change.id === id))
+    return batch ? { ...batch.changes.find(change => change.id === id), batch } : null
+  }
+
+  // Case officers need approval for some details. Team leads change them
+  // straight away (see who-can-change-what).
   const fields = claimEditFields.map(field => {
     const changed = Object.prototype.hasOwnProperty.call(edits, field.id)
-    return { ...field, current: saved[field.id], value: changed ? edits[field.id] : saved[field.id], changed }
+    return {
+      ...field,
+      needsApproval: field.needsApproval && !res.locals.isTeamLead,
+      current: saved[field.id],
+      value: changed ? edits[field.id] : saved[field.id],
+      changed,
+      pending: pendingFor(field.id)
+    }
   })
   const changes = fields.filter(field => field.changed)
 
@@ -289,6 +322,10 @@ router.use(draftPath, (req, res, next) => {
   res.locals.claimChangesNeedApproval = changes.filter(field => field.needsApproval)
   res.locals.claimEditBatches = batches
   res.locals.claimWaitingForApproval = batches.some(batch => batch.status === 'pending')
+  // Batches waiting for approval that saving the unsaved changes would
+  // supersede: any that change a field the user has changed
+  res.locals.claimChangesSupersede = batches.filter(batch => batch.status === 'pending' &&
+    batch.changes.some(change => changes.some(field => field.id === change.id)))
 
   // Withdrawal requests. The latest one decides the claim's state: waiting
   // for approval, or withdrawn once approved. A rejected one leaves the
@@ -317,7 +354,6 @@ router.use(draftPath, (req, res, next) => {
   const claimFlags = flags.filter(flag => flag.level === 'claim')
   res.locals.flags = flags
   res.locals.flagTypes = flagData.flagTypes
-  res.locals.signedInUserKey = signedInUser
   res.locals.claimsList = claimsData.map(claim => ({
     ...claim,
     claimFlag: claimFlagByNumber[claim.claim + '|' + claim.sbi] || null,
@@ -352,7 +388,7 @@ router.use(draftPath, (req, res, next) => {
   // Batches, notes and withdrawal requests together, newest first, each with
   // kind 'changes', 'note' or 'withdrawal'
   res.locals.claimSessionEvents = [
-    ...batches.map(batch => ({ ...batch, kind: 'changes' })),
+    ...batches.map(batch => ({ ...batch, kind: 'changes', replacedBy: batches.find(item => item.id === batch.supersededBy) })),
     ...(data.claimNotes || []).map(note => ({ ...note, kind: 'note' })),
     ...withdrawals.map(request => ({ ...request, kind: 'withdrawal' })),
     ...draftClaimFlagEvents
@@ -375,6 +411,7 @@ router.use(draftPath, (req, res, next) => {
     reason: batch.reason,
     by: batch.by,
     approval: batch.status === 'saved' ? 'none' : batch.status,
+    supersededBy: batch.supersededBy ? batches.find(item => item.id === batch.supersededBy) : undefined,
     page: 'claim-details'
   }))
   const sessionWithdrawals = withdrawals.map(request => ({
@@ -517,53 +554,88 @@ router.post(claimEditPath + '/check', (req, res) => {
     return res.redirect(draftPath + '/claim-details')
   }
   const needsApproval = changes.some(field => field.needsApproval)
+  const id = 'change-' + Date.now()
+  // A change to a detail that has a change waiting for approval replaces
+  // that whole waiting batch: it is superseded (as in Back office 1.0)
+  const superseded = res.locals.claimChangesSupersede.map(item => item.id)
   const batch = {
-    id: 'change-' + Date.now(),
+    id,
     createdAt: new Date().toISOString(),
     date: todayInLondon(),
     time: timeInLondon(),
-    by: 'caseOfficer',
+    by: res.locals.signedInUserKey,
     status: needsApproval ? 'pending' : 'saved',
     reason: (req.body.claimEditReason || '').trim(),
     changes: changes.map(field => ({ id: field.id, label: field.label, type: field.type, from: field.current, to: field.value }))
   }
-  data.claimEditBatches = [batch, ...(data.claimEditBatches || [])]
-  data.claimEditBanner = { status: batch.status, count: changes.length }
+  data.claimEditBatches = [batch, ...(data.claimEditBatches || []).map(item =>
+    superseded.includes(batchId(item)) ? { ...item, status: 'superseded', supersededBy: id } : item)]
+  data.claimEditBanner = { status: batch.status, count: changes.length, replaced: superseded.length > 0 }
   delete data.claimEdits
   delete data.claimEditReason
   res.redirect(draftPath + '/claim-details')
 })
 
-// Store the answers from one edit page as unsaved changes, then go to check
-// your changes. A field set back to its saved value is no longer a change.
-router.post(claimEditPath + '/:page', (req, res, next) => {
-  const pageFields = claimEditFields.filter(field => field.page === req.params.page)
-  if (!pageFields.length) {
+// Change a claim detail: one page per field, draft/claim-edit/<page>, all
+// rendered by draft/claim-edit/change.html, as in Back office 1.0. The vet's
+// details used to share a page, draft/claim-edit/vet.
+router.get(claimEditPath + '/vet', (req, res) => res.redirect(claimEditPath + '/vet-name'))
+
+function renderClaimEdit (res, field, extra = {}) {
+  res.locals.design = designs.find(design => design.url === claimEditPath + '/' + field.page)
+  res.render('prototypes/back-office/authorisation-workflow/draft/claim-edit/change', { field, ...extra })
+}
+
+router.get(claimEditPath + '/:page', (req, res, next) => {
+  const field = res.locals.claimFields.find(item => item.page === req.params.page)
+  if (!field) {
     return next()
   }
-  const data = req.session.data
-  const edits = data.claimEdits || {}
-  const saved = savedClaimValues(decidedBatches(data))
+  renderClaimEdit(res, field)
+})
 
-  for (const field of pageFields) {
-    let value
-    if (field.type === 'date') {
-      const day = (req.body[field.id + '-day'] || '').trim().padStart(2, '0')
-      const month = (req.body[field.id + '-month'] || '').trim().padStart(2, '0')
-      const year = (req.body[field.id + '-year'] || '').trim()
-      value = `${year}-${month}-${day}`
-    } else {
-      value = (req.body[field.id] || '').trim()
+// Store the answer as an unsaved change, then go to check your changes.
+// The new value must be given, real and different from the saved value.
+router.post(claimEditPath + '/:page', (req, res, next) => {
+  const field = res.locals.claimFields.find(item => item.page === req.params.page)
+  if (!field) {
+    return next()
+  }
+  const answer = name => formAnswer(req, name)
+  let value
+  let error
+  if (field.type === 'date') {
+    value = formDateValue(answer('claimEditValue-day'), answer('claimEditValue-month'), answer('claimEditValue-year'))
+    if (!answer('claimEditValue-day') && !answer('claimEditValue-month') && !answer('claimEditValue-year')) {
+      error = 'Enter the ' + field.name
+    } else if (!value) {
+      error = 'The ' + field.name + ' must be a real date'
     }
-
-    if (value === saved[field.id]) {
-      delete edits[field.id]
-    } else {
-      edits[field.id] = value
+  } else if (field.type === 'radios') {
+    value = answer('claimEditValue')
+    if (!field.options.includes(value)) {
+      error = 'Select the new ' + field.name
+    }
+  } else {
+    value = answer('claimEditValue')
+    if (!value) {
+      error = 'Enter the ' + field.name
+    } else if (field.format && !field.format.test(value)) {
+      error = field.formatError
     }
   }
+  if (!error && value === field.current) {
+    error = (field.type === 'radios' ? 'Select a different ' : 'Enter a different ') + field.name + ', or select Cancel'
+  }
+  if (error) {
+    return renderClaimEdit(res, field, { errors: { claimEditValue: error }, values: req.body })
+  }
 
-  data.claimEdits = edits
+  const data = req.session.data
+  data.claimEdits = { ...(data.claimEdits || {}), [field.id]: value }
+  for (const key of ['claimEditValue', 'claimEditValue-day', 'claimEditValue-month', 'claimEditValue-year']) {
+    delete data[key]
+  }
   res.redirect(claimEditPath + '/check')
 })
 
@@ -579,7 +651,7 @@ router.post(draftPath + '/add-note', (req, res) => {
     createdAt: new Date().toISOString(),
     date: todayInLondon(),
     time: timeInLondon(),
-    by: 'caseOfficer',
+    by: res.locals.signedInUserKey,
     text
   }, ...(data.claimNotes || [])]
   data.claimEditBanner = { status: 'note' }
@@ -610,7 +682,7 @@ router.post(draftPath + '/withdraw-claim', (req, res) => {
     createdAt: new Date().toISOString(),
     date: todayInLondon(),
     time: timeInLondon(),
-    by: 'caseOfficer',
+    by: res.locals.signedInUserKey,
     reason: answer('withdrawReason') === 'Other' ? answer('withdrawReasonOther') : answer('withdrawReason'),
     discovered,
     contactName: customerContacted ? answer('withdrawContactName') : '',
@@ -669,7 +741,7 @@ router.post(flagPath, (req, res) => {
     scheme: 'IAHW',
     type,
     note,
-    createdBy: signedInUser,
+    createdBy: res.locals.signedInUserKey,
     date: todayInLondon(),
     time: timeInLondon()
   }, ...(data.flagsAdded || [])]
@@ -685,11 +757,11 @@ router.post(flagPath, (req, res) => {
 const removeFlagPath = draftPath + '/remove-flag'
 
 // Only the person who created a flag, or a team lead, can remove it
-const canRemoveFlag = flag => flag.createdBy === signedInUser || roleOn(personas[signedInUser], todayInLondon()) === 'Back office team lead'
+const canRemoveFlag = (res, flag) => flag.createdBy === res.locals.signedInUserKey || res.locals.isTeamLead
 
 function renderRemoveFlag (res, flag, extra = {}) {
   res.locals.design = designs.find(design => design.url === removeFlagPath)
-  const canRemove = canRemoveFlag(flag)
+  const canRemove = canRemoveFlag(res, flag)
   res.render('prototypes/back-office/authorisation-workflow/draft/remove-flag', { flag, canRemove, ...extra })
 }
 
@@ -697,7 +769,7 @@ function renderRemoveFlag (res, flag, extra = {}) {
 // the signed-in user created
 router.get(removeFlagPath, (req, res) => {
   const flags = res.locals.flags
-  const flag = res.locals.draftClaimFlag || flags.find(item => item.createdBy === signedInUser) || flags[0]
+  const flag = res.locals.draftClaimFlag || flags.find(item => item.createdBy === res.locals.signedInUserKey) || flags[0]
   res.redirect(removeFlagPath + '/' + encodeURIComponent(flag.id))
 })
 
@@ -714,7 +786,7 @@ router.post(removeFlagPath + '/:flagId', (req, res, next) => {
   if (!flag) {
     return next()
   }
-  if (!canRemoveFlag(flag)) {
+  if (!canRemoveFlag(res, flag)) {
     return renderRemoveFlag(res, flag)
   }
   const reason = (req.body.removeFlagReason || '').trim()
@@ -724,7 +796,7 @@ router.post(removeFlagPath + '/:flagId', (req, res, next) => {
   const data = req.session.data
   data.flagsRemoved = {
     ...(data.flagsRemoved || {}),
-    [flag.id]: { by: signedInUser, date: todayInLondon(), time: timeInLondon(), reason, createdAt: new Date().toISOString() }
+    [flag.id]: { by: res.locals.signedInUserKey, date: todayInLondon(), time: timeInLondon(), reason, createdAt: new Date().toISOString() }
   }
   data.flagBanner = { action: 'removed', level: flag.level }
   delete data.removeFlagReason
@@ -762,16 +834,19 @@ router.get(workflowPath + '/', (req, res, next) => {
 // ==================
 //
 // A team lead approves or rejects a change waiting for approval, from the
-// "Review" link in the change log. Rejecting needs notes, approving does
-// not. The decision is saved in changeDecisions and the team lead goes back
-// to the change log, with a success banner.
+// "Review" link in the change log, or on the claim (with ?from=claim).
+// Rejecting needs notes, approving does not. The decision is saved in
+// changeDecisions and the team lead goes back to where they came from, with
+// a success banner.
+//
+// The reviewer is the signed-in user. Only team leads can decide, and not
+// on their own changes.
 //
 // /draft/review-change on its own shows the first change waiting for
 // approval, or the first change if none are waiting.
 //
 
 const reviewPath = draftPath + '/review-change'
-const reviewer = 'teamLead'
 
 router.get(reviewPath, (req, res) => {
   const entries = res.locals.changeLogEntries
@@ -783,9 +858,16 @@ function findChange (req, res) {
   return res.locals.changeLogEntries.find(entry => entry.id === req.params.changeId)
 }
 
-function renderReview (res, entry, extra = {}) {
+function renderReview (req, res, entry, extra = {}) {
   res.locals.design = designs.find(design => design.url === reviewPath)
-  res.render('prototypes/back-office/authorisation-workflow/draft/review-change', { change: entry, reviewer, ...extra })
+  const fromClaim = req.query.from === 'claim'
+  res.render('prototypes/back-office/authorisation-workflow/draft/review-change', {
+    change: entry,
+    reviewer: res.locals.signedInUserKey,
+    canReview: res.locals.isTeamLead && entry.by !== res.locals.signedInUserKey,
+    fromClaim,
+    ...extra
+  })
 }
 
 router.get(reviewPath + '/:changeId', (req, res, next) => {
@@ -793,7 +875,7 @@ router.get(reviewPath + '/:changeId', (req, res, next) => {
   if (!entry) {
     return next()
   }
-  renderReview(res, entry)
+  renderReview(req, res, entry)
 })
 
 router.post(reviewPath + '/:changeId', (req, res, next) => {
@@ -801,8 +883,9 @@ router.post(reviewPath + '/:changeId', (req, res, next) => {
   if (!entry) {
     return next()
   }
-  if (entry.approval !== 'pending' || entry.by === reviewer) {
-    return res.redirect(reviewPath + '/' + encodeURIComponent(entry.id))
+  const reviewer = res.locals.signedInUserKey
+  if (entry.approval !== 'pending' || entry.by === reviewer || !res.locals.isTeamLead) {
+    return res.redirect(req.originalUrl)
   }
 
   const decision = req.body.reviewDecision
@@ -814,7 +897,7 @@ router.post(reviewPath + '/:changeId', (req, res, next) => {
     errors.rejectNotes = entry.withdrawal ? 'Enter why you are rejecting this request' : 'Enter why you are rejecting this change'
   }
   if (Object.keys(errors).length) {
-    return renderReview(res, entry, { errors, values: req.body })
+    return renderReview(req, res, entry, { errors, values: req.body })
   }
 
   const data = req.session.data
@@ -822,10 +905,14 @@ router.post(reviewPath + '/:changeId', (req, res, next) => {
     ...(data.changeDecisions || {}),
     [entry.id]: { decision, by: reviewer, date: todayInLondon(), time: timeInLondon(), notes }
   }
-  data.changeLogBanner = { decision, summary: entry.summary, record: entry.record.number, by: entry.by }
-  for (const key of ['reviewDecision', 'approveNotes', 'rejectNotes']) {
+  for (const key of ['reviewDecision', 'approveNotes', 'rejectNotes', 'from']) {
     delete data[key]
   }
+  if (req.query.from === 'claim') {
+    data.claimEditBanner = { status: 'decision', decision, summary: entry.summary, by: entry.by }
+    return res.redirect(draftPath + '/claim-details')
+  }
+  data.changeLogBanner = { decision, summary: entry.summary, record: entry.record.number, by: entry.by }
   res.redirect(draftPath + '/change-log')
 })
 
@@ -982,8 +1069,9 @@ router.get(v1Path + '/reset', (req, res) => {
   res.redirect(v1Path + '/')
 })
 
-// A real date from day, month and year, as YYYY-MM-DD, or nothing
-function v1DateValue (day, month, year) {
+// A real date from day, month and year, as YYYY-MM-DD, or nothing. Used by
+// the 1.0 and 2.0 change pages.
+function formDateValue (day, month, year) {
   if (!/^\d{1,2}$/.test(day) || !/^\d{1,2}$/.test(month) || !/^\d{4}$/.test(year)) {
     return null
   }
@@ -995,8 +1083,9 @@ function v1DateValue (day, month, year) {
 }
 
 // An answer from a form. Checkboxes come as a list, with '_unchecked'
-// added by the Prototype Kit, so take the first real value.
-function v1Answer (req, name) {
+// added by the Prototype Kit, so take the first real value. Used by the
+// 1.0 and 2.0 change pages.
+function formAnswer (req, name) {
   const raw = [].concat(req.body[name] || '').find(item => item && item !== '_unchecked') || ''
   return String(raw).trim()
 }
@@ -1023,12 +1112,12 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
   if (!field) {
     return next()
   }
-  const answer = name => v1Answer(req, name)
+  const answer = name => formAnswer(req, name)
   const note = answer('v1Note')
   const errors = {}
   let value
   if (field.type === 'date') {
-    value = v1DateValue(answer('v1Value-day'), answer('v1Value-month'), answer('v1Value-year'))
+    value = formDateValue(answer('v1Value-day'), answer('v1Value-month'), answer('v1Value-year'))
     if (!answer('v1Value-day') && !answer('v1Value-month') && !answer('v1Value-year')) {
       errors.v1Value = 'Enter the ' + field.name
     } else if (!value) {
@@ -1128,8 +1217,8 @@ router.post(v1Path + '/review/:id', (req, res, next) => {
   if (!res.locals.v1IsTeamLead || found.request.status !== 'pending' || found.request.by === userKey) {
     return res.redirect(v1Path + '/review/' + encodeURIComponent(found.request.id))
   }
-  const decision = v1Answer(req, 'v1Decision')
-  const note = v1Answer(req, decision === 'rejected' ? 'v1RejectNote' : 'v1ApproveNote')
+  const decision = formAnswer(req, 'v1Decision')
+  const note = formAnswer(req, decision === 'rejected' ? 'v1RejectNote' : 'v1ApproveNote')
   const errors = {}
   if (decision !== 'approved' && decision !== 'rejected') {
     errors.v1Decision = 'Select if you approve or reject this change'

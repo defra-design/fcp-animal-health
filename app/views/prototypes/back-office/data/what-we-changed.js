@@ -72,18 +72,28 @@ module.exports = [
         { text: 'The claim history shows who did each thing and their role at the time, with a status column for changes waiting for approval.', added: '2026-11-19' },
         { text: 'If the claim or its agreement is flagged, the banner says so, with a warning, why and who flagged it.', added: '2026-11-20' },
         { text: '"Flag this claim" is top right, by the heading, as flagging is not part of processing the claim.', added: '2026-11-20', updated: '2026-11-20' },
-        { text: 'After flagging, the banner says exactly what was recorded, with "Remove flag" to undo a mistake, instead of a check page.', added: '2026-11-20' }
+        { text: 'After flagging, the banner says exactly what was recorded, with "Remove flag" to undo a mistake, instead of a check page.', added: '2026-11-20' },
+        { text: 'A detail with a change waiting for approval shows its current and proposed values and a "Pending approval" tag, as in Back office 1.0.', added: '2026-12-03' },
+        { text: 'Team leads see a "Review" link next to a change waiting for approval, so they can decide without going to the change log.', added: '2026-12-03' },
+        { text: 'The claim no longer locks while a change waits. A new change to the same detail replaces it, and the history shows the old one as Superseded.', added: '2026-12-03' },
+        { text: 'The date of sampling can now be changed.', added: '2026-12-03' }
       ]
     },
     {
       title: 'Changing claim details',
       designs: [
-        { text: 'Check your changes, after changing the vet’s details and the test result', path: '/claim-edit/check' }
+        { text: 'Check your changes, after changing the vet’s name and the test result', path: '/claim-edit/check' },
+        { text: 'Update the follow-up test result', path: '/claim-edit/test-result' },
+        { text: 'Update the herd CPH', path: '/claim-edit/herd-cph' }
       ],
       items: [
         { text: 'Change several details, check them on one page, then save once. Based on the GOV.UK check answers pattern.', added: '2026-11-19' },
         { text: 'One reason covers all the changes, and they are one entry in the history.', added: '2026-11-19' },
-        { text: 'Changes that affect eligibility, such as the test result, go to a team lead for approval first.', added: '2026-11-19' }
+        { text: 'Changes that affect eligibility, such as the test result, go to a team lead for approval first.', added: '2026-11-19' },
+        { text: 'Each detail has its own page, showing the current value, with the new value starting empty, as in Back office 1.0. The vet’s name and RCVS number now have a page each.', added: '2026-12-03' },
+        { text: 'The new test result is a single checkbox with the other result, so the user actively makes the change.', added: '2026-12-03' },
+        { text: 'Errors if the new value is missing, not a real date, the same as now, or a herd CPH in the wrong format.', added: '2026-12-03' },
+        { text: 'The reason is optional, and says so. If the changes replace a request waiting for approval, check your changes warns who asked for what.', added: '2026-12-03' }
       ]
     },
     {
@@ -201,7 +211,8 @@ module.exports = [
         { text: 'Review a change, showing the reject notes', path: '/review-change' }
       ],
       items: [
-        { text: 'Team leads approve or reject a change from the change log, seeing who made it, why, and each detail from and to.', added: '2026-11-19' },
+        { text: 'Team leads approve or reject a change from the change log, seeing who made it, why, and each detail from and to.', added: '2026-11-19', updated: '2026-12-03' },
+        { text: 'Team leads can also review from the claim, and go back there after deciding.', added: '2026-12-03' },
         { text: 'Requests to withdraw a claim are reviewed the same way, showing the reason, how the issue was found and who asked.', added: '2026-11-20' },
         { text: 'Rejecting needs a reason. Approving can have optional notes. Both are recorded in the history for the person who made the change.', added: '2026-11-19' },
         { text: 'An approved change updates the claim. A rejected one does not.', added: '2026-11-19' },

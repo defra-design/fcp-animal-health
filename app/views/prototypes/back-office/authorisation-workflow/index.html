@@ -48,6 +48,22 @@
   <p class="govuk-body"><a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/notes">Design notes</a>: suggested changes to the agreement details, claim details, claim withdrawn and change log pages, Olayinka’s (BA) answers to our questions, and what we still need to agree.</p>
   <p class="govuk-body"><a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/who-can-change-what">Who can change what</a>: every detail on a claim and agreement, whether it can be changed, and whether a case officer can change it or must request it. A first pass to discuss with the RPA.</p>
   <p class="govuk-body"><a class="govuk-link" href="/prototypes/back-office/personas/">Personas</a>: the people who use the service, with their goals, and the 2 types of back office user and what each can do. The designs use their names.</p>
+
+  {# Prototype tool: sign in as a case officer or the team lead. The link
+     saves the persona's key as awUser (the Prototype Kit stores the query
+     string in session data) and opens the draft claim. The signed-in name
+     in the header of draft pages links back here. #}
+  <h2 class="govuk-heading-m govuk-!-margin-top-8" id="sign-in-as">Sign in as</h2>
+  <p class="govuk-body">Case officers change the claim, and request changes that need approval. Team leads approve or reject them, and see a Review link next to each change waiting on the claim.</p>
+  {% set userRows = [] %}
+  {% for user in awUsers %}
+    {% set userRows = (userRows.push({
+      key: { text: user.name },
+      value: { html: user.role + ((" " + govukTag({ text: "Signed in", classes: "govuk-tag--green govuk-!-margin-left-2" })) if user.key == awUserKey else "") },
+      actions: { items: [{ href: "/prototypes/back-office/authorisation-workflow/draft/claim-details?awUser=" + user.key, text: "Sign in and open the claim", visuallyHiddenText: "as " + user.name }] }
+    }), userRows) %}
+  {% endfor %}
+  {{ govukSummaryList({ rows: userRows }) }}
 {% endblock %}
 
 {% block sidebar %}
