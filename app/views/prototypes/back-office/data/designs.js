@@ -68,7 +68,7 @@ module.exports = [
   {
     type: 'Screen',
     title: 'Check your changes',
-    description: 'Check answers page for changing claim details. The user changes one or more details, then saves them at once, or sends them for team lead approval, as one entry in the claim history. Warns when the changes replace a request waiting for approval. Asks who asked for the changes, and the reason is required.',
+    description: 'Check answers page for changing claim details. The user changes one or more details, then saves them at once, or sends them for team lead approval, as one entry in the claim history. Warns when the changes replace a request waiting for approval. Asks how the issue was discovered, and details on why the change is needed are required.',
     version: '1.2',
     lastUpdated: '2026-12-03',
     project: 'Back office 2.0 optimisation',

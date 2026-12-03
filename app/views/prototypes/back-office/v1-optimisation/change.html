@@ -27,12 +27,14 @@
   deliberate and avoids saving the old value by mistake. (GOV.UK's "check
   answers" advice to pre-fill is for users changing their own answers.)
 
-  "Who asked for this change?" records whether the customer (the farmer,
-  or someone acting for them) or RPA staff asked for it. The reason for the
-  change is required, and its hint asks for as much detail as possible, as
-  the team lead sees it when approving and it is kept in the history.
-  (Steve's decisions, 3 December 2026. Until then the note was optional.)
-  GOV.UK does not mark required fields, only optional ones.
+  "How the issue was discovered" and "Enter details on why this change is
+  needed" match the live withdrawal form's questions and options
+  ("Customer contacted the RPA", "Evidence did not match the customer's
+  data"), as Olayinka asked on 3 December 2026. Both are required. The
+  details hint asks for as much detail as possible, as the team lead sees
+  it when approving and it is kept in the history. (Until 3 December 2026
+  the note was optional.) GOV.UK does not mark required fields, only
+  optional ones.
 
   Every change needs a team lead's approval, so the button says "Send for
   approval" rather than the live service's "Confirm and continue". It
@@ -142,22 +144,22 @@
           }) }}
         {% endif %}
 
-        {% set askedByItems = [] %}
-        {% for key, option in changeAskedBy %}
-          {% set askedByItems = (askedByItems.push({ value: key, text: option.text, hint: { text: option.hint }, checked: values and values.v1AskedBy == key }), askedByItems) %}
+        {% set discoveredItems = [] %}
+        {% for key, option in changeDiscovered %}
+          {% set discoveredItems = (discoveredItems.push({ value: key, text: option.text, checked: values and values.v1Discovered == key }), discoveredItems) %}
         {% endfor %}
         {{ govukRadios({
-          idPrefix: "v1AskedBy",
-          name: "v1AskedBy",
+          idPrefix: "v1Discovered",
+          name: "v1Discovered",
           fieldset: {
-            legend: { text: "Who asked for this change?", classes: "govuk-fieldset__legend--s" }
+            legend: { text: "How the issue was discovered", classes: "govuk-fieldset__legend--s" }
           },
-          items: askedByItems,
-          errorMessage: { text: errors.v1AskedBy } if errors and errors.v1AskedBy
+          items: discoveredItems,
+          errorMessage: { text: errors.v1Discovered } if errors and errors.v1Discovered
         }) }}
 
         {{ govukTextarea({
-          label: { text: "Reason for the change", classes: "govuk-label--s" },
+          label: { text: "Enter details on why this change is needed", classes: "govuk-label--s" },
           hint: { text: "Say how the change came about and why it is needed, in as much detail as you can. The team lead who approves it will see this, and it is kept in the claim history." },
           id: "v1Note",
           name: "v1Note",

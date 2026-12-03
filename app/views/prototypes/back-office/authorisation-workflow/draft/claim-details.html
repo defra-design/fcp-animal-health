@@ -348,8 +348,8 @@
           <li>{{ change.label }} changed from {{ (change.from | govukDate) if change.type == "date" else change.from }} to {{ (change.to | govukDate) if change.type == "date" else change.to }}</li>
         {% endfor %}
       </ul>
-      {% if changeAskedBy[batch.askedBy] %}<p class="govuk-body govuk-!-margin-bottom-1"><strong>Asked for by:</strong> {{ changeAskedBy[batch.askedBy].text }}</p>{% endif %}
-      {% if batch.reason %}<p class="govuk-body govuk-!-margin-bottom-0"><strong>Reason:</strong> {{ batch.reason }}</p>{% endif %}
+      {% if changeDiscovered[batch.discovered] %}<p class="govuk-body govuk-!-margin-bottom-1"><strong>How the issue was discovered:</strong> {{ changeDiscovered[batch.discovered].text }}</p>{% endif %}
+      {% if batch.reason %}<p class="govuk-body govuk-!-margin-bottom-0"><strong>Details:</strong> {{ batch.reason }}</p>{% endif %}
       {% if batch.decision and batch.decision.notes %}<p class="govuk-body govuk-!-margin-top-2 govuk-!-margin-bottom-0"><strong>{{ "Approved" if batch.decision.decision == "approved" else "Rejected" }} by {{ personas[batch.decision.by].fullName }}:</strong> {{ batch.decision.notes }}</p>{% endif %}
     {% endset %}
     {% set statusHtml %}

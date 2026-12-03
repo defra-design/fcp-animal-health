@@ -30,12 +30,12 @@
      batch being replaced, and who asked for it, so the user can include
      any that are still needed. (Added 3 December 2026.)
 
-  "Who asked for these changes?" records whether the customer (the farmer,
-  or someone acting for them) or RPA staff asked for them. The reason is
-  required, and its hint asks for as much detail as possible, as the team
-  lead sees it when approving and it is kept in the claim history. Both
-  have errors if missing. (Steve's decisions, 3 December 2026, the same as
-  the Back office 1.0 change page. Until then the reason was optional.)
+  "How the issue was discovered" and "Enter details on why this change is
+  needed" match the live withdrawal form's questions and options, as
+  Olayinka asked on 3 December 2026, and the same as the Back office 1.0
+  change page. Both are required. The details hint asks for as much detail
+  as possible, as the team lead sees it when approving and it is kept in
+  the claim history. (Until 3 December 2026 the reason was optional.)
 
   Which changes need approval is set in app/views/prototypes/back-office/data/claim-edit-fields.js. A
   case officer's change to the test result, date of visit or date of
@@ -129,24 +129,24 @@
           {% endif %}
 
           {% set several = claimChanges | length > 1 %}
-          {% set askedByItems = [] %}
-          {% for key, option in changeAskedBy %}
-            {% set askedByItems = (askedByItems.push({ value: key, text: option.text, hint: { text: option.hint }, checked: values and values.claimEditAskedBy == key }), askedByItems) %}
+          {% set discoveredItems = [] %}
+          {% for key, option in changeDiscovered %}
+            {% set discoveredItems = (discoveredItems.push({ value: key, text: option.text, checked: values and values.claimEditDiscovered == key }), discoveredItems) %}
           {% endfor %}
           {{ govukRadios({
-            idPrefix: "claimEditAskedBy",
-            name: "claimEditAskedBy",
+            idPrefix: "claimEditDiscovered",
+            name: "claimEditDiscovered",
             fieldset: {
-              legend: { text: "Who asked for these changes?" if several else "Who asked for this change?", classes: "govuk-fieldset__legend--m" }
+              legend: { text: "How the issue was discovered", classes: "govuk-fieldset__legend--m" }
             },
-            items: askedByItems,
-            errorMessage: { text: errors.claimEditAskedBy } if errors and errors.claimEditAskedBy
+            items: discoveredItems,
+            errorMessage: { text: errors.claimEditDiscovered } if errors and errors.claimEditDiscovered
           }) }}
 
           {{ govukTextarea({
             name: "claimEditReason",
             id: "claimEditReason",
-            label: { text: "Reason for the changes" if several else "Reason for the change", classes: "govuk-label--m" },
+            label: { text: "Enter details on why these changes are needed" if several else "Enter details on why this change is needed", classes: "govuk-label--m" },
             hint: { text: "Say how " + ("the changes" if several else "the change") + " came about and why " + ("they are" if several else "it is") + " needed, in as much detail as you can. " + (("The team lead who approves " + ("them" if several else "it") + " will see this, and it is kept in the claim history.") if needsApproval else "This is kept in the claim history.") },
             value: values.claimEditReason if values,
             errorMessage: { text: errors.claimEditReason } if errors and errors.claimEditReason

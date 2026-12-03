@@ -123,8 +123,8 @@
       {% set summaryRows = (summaryRows.push({ key: { text: "Details" }, value: { text: w.details } }), summaryRows) %}
     {% endif %}
   {% endif %}
-  {% if changeAskedBy[change.askedBy] %}
-    {% set summaryRows = (summaryRows.push({ key: { text: "Asked for by" }, value: { text: changeAskedBy[change.askedBy].text } }), summaryRows) %}
+  {% if changeDiscovered[change.discovered] %}
+    {% set summaryRows = (summaryRows.push({ key: { text: "How the issue was discovered" }, value: { text: changeDiscovered[change.discovered].text } }), summaryRows) %}
   {% endif %}
   {% if change.reason %}
     {% set summaryRows = (summaryRows.push({ key: { text: "Reason" }, value: { text: change.reason } }), summaryRows) %}
