@@ -11,11 +11,10 @@
   links in the service navigation, and a beta banner.
 
   The signed-in user is the persona whose key is in session data
-  (v1User), set by the "Sign in as" links on the project index. The
-  default is the case officer persona (Sanjay Mehta), from
+  (v1User), set in Prototype options (below). The default is the case
+  officer persona (Sanjay Mehta), from
   app/views/prototypes/back-office/data/personas.js. Their name in the
-  navigation links to those "Sign in as" links, so it is quick to switch
-  between a case officer and a team lead.
+  navigation goes nowhere, like Home and Support.
 
   On each page, optionally set backLinkHref to show a back link under the
   beta banner.
@@ -124,7 +123,7 @@
     serviceName: "Administration of the health and welfare of your livestock",
     navigation: [
       { href: "#", text: "Home" },
-      { href: projectPath + "/#sign-in-as", text: signedInUser.fullName },
+      { href: "#", text: signedInUser.fullName },
       { href: "#", text: "Support" },
       { href: "#", text: "Sign out" }
     ]

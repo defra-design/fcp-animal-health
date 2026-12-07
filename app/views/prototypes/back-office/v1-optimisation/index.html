@@ -15,24 +15,12 @@
 
 {% set projectName = "Back office 1.0 optimisation" %}
 
-{# Prototype tool: sign in as a case officer or the team lead. The link
-   saves the persona's key as v1User (the Prototype Kit stores the query
-   string in session data) and opens the claim. #}
+{# Switching user is in Prototype options, at the top right of every 1.0
+   page (layouts/v1-optimisation.html), so this page no longer lists the
+   personas. Reset prototype data is in both places. #}
 {% block afterDesigns %}
   <h2 class="govuk-heading-m govuk-!-margin-top-8">Design notes</h2>
   <p class="govuk-body"><a class="govuk-link" href="/prototypes/back-office/v1-optimisation/notes">Design notes</a>: what we decided and why, and what we still need to agree with the RPA.</p>
-
-  <h2 class="govuk-heading-m govuk-!-margin-top-8" id="sign-in-as">Sign in as</h2>
-  <p class="govuk-body">Case officers ask for changes to the claim. The team lead approves or rejects them.</p>
-  {% set userRows = [] %}
-  {% for user in v1Users %}
-    {% set userRows = (userRows.push({
-      key: { text: user.name },
-      value: { html: user.role + ((" " + govukTag({ text: "Signed in", classes: "govuk-tag--green govuk-!-margin-left-2" })) if user.key == v1UserKey else "") },
-      actions: { items: [{ href: "/prototypes/back-office/v1-optimisation/claim-details?v1User=" + user.key, text: "Sign in and open the claim", visuallyHiddenText: "as " + user.name }] }
-    }), userRows) %}
-  {% endfor %}
-  {{ govukSummaryList({ rows: userRows }) }}
 
   {{ govukButton({
     text: "Reset prototype data",
