@@ -317,7 +317,7 @@ module.exports = [
   {
     type: 'Screen',
     title: 'Review a withdrawal',
-    description: 'The live withdrawal review page: “Claim <number> withdrawn”, the claim number, date of withdrawal, reason, how the issue was discovered and the details, then “Approve or reject the change?” for a team lead who did not ask for it. Everyone else sees it without the question.',
+    description: 'The live withdrawal review page: “Claim <number>”, the claim number, date of withdrawal, reason, how the issue was discovered and the details, then “Approve or reject the change?” for a team lead who did not ask for it. Everyone else sees it without the question.',
     version: '1.1',
     lastUpdated: '2026-12-07',
     project: 'Back office 1.0 optimisation',

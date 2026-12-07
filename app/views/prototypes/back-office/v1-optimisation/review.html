@@ -5,7 +5,9 @@
   ===================
 
   The live service's withdrawal review page (RPA screenshots, 7 December
-  2026), as it is: "Claim <number> withdrawn", with no caption, then the
+  2026), with "Claim <number>" as the heading (Steve dropped the live
+  "withdrawn" on 7 December 2026, as it is not withdrawn until a team
+  lead approves it), with no caption, then the
   claim number, date of withdrawal, reason for withdrawal, how the issue
   was discovered and the details given when the withdrawal was asked for.
   Then "Approve or reject the change?" with "Save and continue". There is
@@ -32,7 +34,7 @@
 
 {% set claimPath = "/prototypes/back-office/v1-optimisation/claim-details" %}
 {% set backLinkHref = claimPath %}
-{% set pageName = ("Error: " if errors else "") + "Claim " + v1Claim.number + " withdrawn" %}
+{% set pageName = ("Error: " if errors else "") + "Claim " + v1Claim.number %}
 
 {% block content %}
   <div class="govuk-grid-row">
@@ -45,7 +47,7 @@
         {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
       {% endif %}
 
-      <h1 class="govuk-heading-l">Claim {{ v1Claim.number }} withdrawn</h1>
+      <h1 class="govuk-heading-l">Claim {{ v1Claim.number }}</h1>
 
       {{ govukSummaryList({
         classes: "govuk-!-margin-bottom-6",
