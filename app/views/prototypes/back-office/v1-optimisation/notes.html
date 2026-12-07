@@ -65,14 +65,15 @@
 
       <h3 class="govuk-heading-m">Approval</h3>
       <ul class="govuk-list">
-        <li><a class="govuk-link" href="{{ projectPath }}/review">Design<span class="govuk-visually-hidden">: review a change</span></a></li>
+        <li><a class="govuk-link" href="{{ projectPath }}/review">Design<span class="govuk-visually-hidden">: review a withdrawal</span></a></li>
       </ul>
       <ol class="govuk-list govuk-list--number">
         <li><strong>Every change needs a team lead’s approval</strong>, whoever makes it: case officers and team leads. So the button says “Send for approval”, rather than the live service’s “Confirm and continue”, and the page says a team lead needs to approve the change before the claim is updated.</li>
-        <li><strong>Team leads cannot approve their own changes.</strong> Another team lead must. A team lead who opens their own request sees “You asked for this change, so another team lead needs to review it”, with no form. This keeps a second person checking every change, as government guidance on internal controls expects where money is at risk (for example Managing Public Money, and the Government Functional Standard for counter fraud): the test result and date of visit can decide whether a claim is paid. We tried letting team leads approve their own changes, and decided against it the same day.</li>
+        <li><strong>Team leads cannot approve their own changes.</strong> Another team lead must. A team lead who opens their own request sees the change, without the approve or reject question. This keeps a second person checking every change, as government guidance on internal controls expects where money is at risk (for example Managing Public Money, and the Government Functional Standard for counter fraud): the test result and date of visit can decide whether a claim is paid. We tried letting team leads approve their own changes, and decided against it the same day.</li>
         <li><strong>Until it is approved, the claim shows the current value, the proposed value and a “Pending approval” tag</strong>, for example “Current: 25/11/2026”, “Proposed: 14/10/2026”. The current value is the approved one, so the claim never shows an unapproved value as if it were real. The tag says “Pending approval” rather than “Change pending approval”, as GOV.UK Frontend caps tags at 160px wide and the longer text broke onto 2 lines. It matches the history’s status.</li>
         <li><strong>A new change replaces one that is waiting for approval</strong>, whoever asked for it. The earlier request is “superseded”. Before sending, the update page warns who asked for what, and when, and that the new change replaces it.</li>
-        <li><strong>Team leads review a change on a page of its own</strong>, from a Review link on the claim, next to Change. It shows the current and proposed values, who asked, when, their note and the status. Approving can have a note. Rejecting needs a reason, which shows in the history. This matches the 2.0 review page.</li>
+        <li><strong>The review page is the live withdrawal review page</strong>, rather than the 2.0 review page (changed 7 December 2026, from the RPA’s screenshots). The heading is “Claim REPI-H224-5SUN withdrawn”, with no caption. The rows are the live ones: claim number, date of withdrawal, reason for withdrawal, how the issue was discovered, and details on why the claim should be withdrawn. Then “Approve or reject the change?”, with Approve and Reject, and “Save and continue”. There is no note when approving or rejecting, so the history shows the decision but not why. The prototype has no withdrawal journey, so the page shows a withdrawal whichever pending change it is opened from, with an example reason. Approving or rejecting decides that change. Until 7 December 2026 the page showed the change itself, with a caption, the current and proposed values, who asked and the status, an optional note when approving, and a required reason when rejecting, as in 2.0.</li>
+        <li><strong>Anyone can open a change waiting for approval</strong>, from a link on the claim, next to Change. A team lead who did not ask for it sees Review, and the page with the approve or reject question. Case officers, and the team lead who asked for it, see View, and the page without the question.</li>
       </ol>
 
       <h3 class="govuk-heading-m">History</h3>
@@ -99,14 +100,14 @@
         <li><strong>What happens when the test result changes.</strong> A changed result can change whether the claim is paid. Should approving it change the claim’s status, or tell the case officer to recheck the claim?</li>
         <li><strong>Date rules.</strong> For example, can the date of visit be after the claim date? The QA claim has a date of visit (25 November 2026) after its claim date (14 October 2026). The prototype does not check dates.</li>
         <li><strong>Changing the status.</strong> The Status Change link is not designed yet.</li>
+        <li><strong>A reason for rejecting.</strong> The live review page has no note, so the person who asked for a change cannot see why it was rejected. Should rejecting need a reason, as in the 2.0 designs?</li>
       </ol>
 
       <h2 class="govuk-heading-l">Prototype tools</h2>
       <p class="govuk-body">These are for trying the designs, not part of them:</p>
       <ul class="govuk-list govuk-list--bullet">
-        <li><a class="govuk-link" href="{{ projectPath }}/#sign-in-as">Sign in as</a> a case officer (Sanjay Mehta, Helen Marsh or Leila Haddad) or the team lead (Mei Chen). The signed-in name in the header links back to this list.</li>
+        <li><strong>Prototype options</strong>, at the top right of the blue header on every 1.0 page, opens a panel to sign in as a case officer (Sanjay Mehta, Helen Marsh or Leila Haddad) or the team lead (Mei Chen), and to turn widescreen on, which stretches pages to the width of the screen. Apply reloads the same page. The project index also has <a class="govuk-link" href="{{ projectPath }}/#sign-in-as">Sign in as</a> links, and adding ?v1User=teamLead (or caseOfficer, helenMarsh, leilaHaddad) to any page’s address switches too.</li>
         <li>The claim starts with 3 requests: one approved, one rejected and one waiting for approval. <a class="govuk-link" href="{{ projectPath }}/reset">Reset prototype data</a> puts it back.</li>
-        <li>The widescreen toggle, at the top right of the header, stretches pages to the width of the screen.</li>
       </ul>
     </div>
   </div>

@@ -22,7 +22,8 @@
     the current (approved) value, the proposed value and a "Pending
     approval" tag, the same as the history. (Not "Change pending
     approval": GOV.UK Frontend caps tags at 160px wide, so it wrapped
-    onto 2 lines.) Team leads also see a Review link
+    onto 2 lines.) A team lead who did not ask for the change sees a
+    Review link. Everyone else sees View
   - the history has a row for each change request, with the previous and
     proposed values, its status and the note, and a row for each team
     lead decision. The live Action column is called Event, and there is a
@@ -54,7 +55,7 @@
         <p class="govuk-body">The claim is updated, and {{ v1ClaimBanner.by }} can see your decision in the history.</p>
       {% else %}
         <h3 class="govuk-notification-banner__heading">You rejected the change to the {{ v1ClaimBanner.name }}</h3>
-        <p class="govuk-body">The claim has not changed, and {{ v1ClaimBanner.by }} can see why in the history.</p>
+        <p class="govuk-body">The claim has not changed, and {{ v1ClaimBanner.by }} can see your decision in the history.</p>
       {% endif %}
     {% endset %}
     {{ govukNotificationBanner({ type: "success", html: bannerHtml }) }}
@@ -140,8 +141,11 @@
       {% set value = { text: field.value } %}
     {% endif %}
     {% set actionItems = [] %}
-    {% if field.pending and v1IsTeamLead %}
-      {% set actionItems = (actionItems.push({ href: claimPath + "/review/" + field.pending.id, text: "Review", visuallyHiddenText: "change to " + field.name }), actionItems) %}
+    {# Anyone can open a change waiting for approval. Only a team lead who
+       did not ask for it can approve or reject it, so they see Review and
+       everyone else sees View. #}
+    {% if field.pending %}
+      {% set actionItems = (actionItems.push({ href: claimPath + "/review/" + field.pending.id, text: "Review" if (v1IsTeamLead and field.pending.by != v1UserKey) else "View", visuallyHiddenText: "change to " + field.name }), actionItems) %}
     {% endif %}
     {% if field.change or field.page %}
       {% set actionItems = (actionItems.push({ href: (claimPath + "/change/" + field.page) if field.page else "#", text: "Change", visuallyHiddenText: field.name or (field.label | lower) }), actionItems) %}

@@ -316,10 +316,10 @@ module.exports = [
   },
   {
     type: 'Screen',
-    title: 'Review a change',
-    description: 'Where a team lead approves or rejects a change a case officer asked for: the current and proposed values, who asked, when and their note. Rejecting needs a reason.',
-    version: '1.0',
-    lastUpdated: '2026-12-03',
+    title: 'Review a withdrawal',
+    description: 'The live withdrawal review page: “Claim <number> withdrawn”, the claim number, date of withdrawal, reason, how the issue was discovered and the details, then “Approve or reject the change?” for a team lead who did not ask for it. Everyone else sees it without the question.',
+    version: '1.1',
+    lastUpdated: '2026-12-07',
     project: 'Back office 1.0 optimisation',
     url: '/prototypes/back-office/v1-optimisation/review'
   },

@@ -20,37 +20,101 @@
   On each page, optionally set backLinkHref to show a back link under the
   beta banner.
 
-  Widescreen toggle
+  Prototype options
   -----------------
-  A temporary widescreen toggle shows at the top right of the blue GOV.UK
-  header. It is a prototype tool, not part of the design, and must not go
-  into production. It works the same way as on the Back office 2.0
-  optimisation draft pages (layouts/authorisation-workflow.html), with the
-  same CSS (app-header-tool and app-widescreen in
-  app/assets/sass/_back-office.scss). It saves ?widescreen=on or off in
-  session data, so it stays on until turned off, on these pages and the
-  Back office 2.0 optimisation draft pages.
+  A "Prototype options" button at the top right of the blue GOV.UK header
+  opens a panel for trying the designs: who you are signed in as (each
+  persona with their photo, name and role) and a widescreen checkbox.
+  Apply saves them and reloads the same page. It is a prototype tool, not
+  part of the design, and must not go into production.
+
+  The panel uses the browser's popover (the popover and popovertarget
+  attributes), so it needs no JavaScript: Esc or clicking outside closes
+  it. Its CSS is app-prototype-options in
+  app/assets/sass/_back-office.scss. The form posts to
+  v1-optimisation/prototype-options (routes.js), which sets v1User and
+  widescreen in session data. Widescreen stays on until turned off, on
+  these pages and the Back office 2.0 optimisation draft pages.
+
+  ?v1User=<persona key> on any page still switches user.
 
   Built only with GOV.UK Frontend macros and classes, apart from the
-  widescreen toggle.
+  prototype options.
 #}
 
 {% set projectPath = "/prototypes/back-office/v1-optimisation" %}
 {% set signedInUser = personas[v1UserKey] or personas.caseOfficer %}
 
-{# Temporary widescreen toggle #}
+{# Prototype options (temporary prototype tool) #}
 {% set widescreen = data.widescreen == "on" %}
 {% if widescreen %}
   {% set bodyClasses = ((bodyClasses + " ") if bodyClasses else "") + "app-widescreen" %}
 {% endif %}
-{% set widescreenToggleHtml %}
-  <a class="govuk-link govuk-link--inverse govuk-!-font-size-16 app-header-tool__link" href="{{ currentPath }}?widescreen={{ 'off' if widescreen else 'on' }}">Turn widescreen {{ "off" if widescreen else "on" }}</a>
+{% set prototypeOptionsButtonHtml %}
+  <button type="button" class="app-prototype-options-button" popovertarget="app-prototype-options">
+    <img class="app-prototype-options-button__avatar" src="/public/images/back-office-personas/{{ signedInUser.image }}.jpg" alt="">
+    Prototype options
+  </button>
 {% endset %}
 
 {# The GOV.UK logo links to the project index #}
 {% block govukHeader %}
   {% set headerHtml %}{{ govukHeader({ homepageUrl: projectPath + "/", classes: "app-header-tool" }) }}{% endset %}
-  {{ headerHtml | replace('<div class="govuk-header__logo">', widescreenToggleHtml + '<div class="govuk-header__logo">') | safe }}
+  {{ headerHtml | replace('<div class="govuk-header__logo">', prototypeOptionsButtonHtml + '<div class="govuk-header__logo">') | safe }}
+
+  {% set personaItems = [] %}
+  {% for user in v1Users %}
+    {% set personaLabelHtml %}
+      <span class="app-persona-option">
+        <img class="app-persona-option__avatar" src="/public/images/back-office-personas/{{ personas[user.key].image }}.jpg" alt="">
+        <span class="app-persona-option__text">
+          <span class="app-persona-option__name">{{ user.name }}</span>
+          <span class="app-persona-option__role">{{ user.role }}</span>
+        </span>
+      </span>
+    {% endset %}
+    {% set personaItems = (personaItems.push({ value: user.key, html: personaLabelHtml, checked: user.key == v1UserKey }), personaItems) %}
+  {% endfor %}
+
+  <div id="app-prototype-options" class="app-prototype-options" popover role="dialog" aria-labelledby="app-prototype-options-title">
+    <div class="app-prototype-options__header">
+      <div>
+        <h2 class="app-prototype-options__title" id="app-prototype-options-title">Prototype options</h2>
+        <p class="app-prototype-options__subtitle">For trying the designs. Not part of them.</p>
+      </div>
+      <button type="button" class="app-prototype-options__close" popovertarget="app-prototype-options" popovertargetaction="hide">
+        Close<span class="govuk-visually-hidden"> prototype options</span>
+      </button>
+    </div>
+    <form class="app-prototype-options__body" method="post" action="{{ projectPath }}/prototype-options" novalidate>
+      <input type="hidden" name="returnTo" value="{{ currentPath }}">
+      {{ govukRadios({
+        name: "v1User",
+        idPrefix: "app-prototype-options-user",
+        classes: "app-persona-radios",
+        fieldset: {
+          legend: { text: "Signed in as", classes: "govuk-fieldset__legend--s" }
+        },
+        hint: { text: "Case officers ask for changes. A team lead approves or rejects them, but not their own." },
+        items: personaItems
+      }) }}
+      {{ govukCheckboxes({
+        name: "widescreen",
+        idPrefix: "app-prototype-options-widescreen",
+        classes: "govuk-checkboxes--small",
+        fieldset: {
+          legend: { text: "Display", classes: "govuk-fieldset__legend--s" }
+        },
+        items: [
+          { value: "on", text: "Widescreen", hint: { text: "Stretch pages to the width of the screen" }, checked: widescreen }
+        ]
+      }) }}
+      <div class="govuk-button-group govuk-!-margin-bottom-0">
+        {{ govukButton({ text: "Apply", classes: "govuk-!-margin-bottom-0" }) }}
+        <a class="govuk-link" href="{{ projectPath }}/reset">Reset prototype data</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}
 
 {# As in the live service, the user's name, Support and Sign out are

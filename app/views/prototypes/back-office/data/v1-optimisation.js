@@ -55,6 +55,11 @@ module.exports = {
   flagged: true,
   businessName: 'R HAZELL',
 
+  // Example reason for withdrawal, for the review page, which shows the
+  // live withdrawal review whichever request it is opened from
+  // (v1-optimisation/review.html)
+  withdrawalReason: 'Data from a different claim was entered',
+
   agreement: {
     number: 'IAHW-QVK6-8TDM',
     date: '2026-09-09',

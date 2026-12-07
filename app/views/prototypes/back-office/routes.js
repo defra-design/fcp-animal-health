@@ -1092,6 +1092,20 @@ router.use(v1Path, (req, res, next) => {
   next()
 })
 
+// Prototype options, from the panel in the 1.0 header: who is signed in
+// and widescreen. Goes back to the page it came from.
+router.post(v1Path + '/prototype-options', (req, res) => {
+  const data = req.session.data
+  const user = formAnswer(req, 'v1User')
+  if (v1Users.includes(user)) {
+    data.v1User = user
+  }
+  data.widescreen = formAnswer(req, 'widescreen') === 'on' ? 'on' : 'off'
+  const returnTo = String(req.body.returnTo || '')
+  delete data.returnTo
+  res.redirect(returnTo.startsWith(v1Path + '/') && !returnTo.startsWith('//') ? returnTo : v1Path + '/claim-details')
+})
+
 router.get(v1Path + '/reset', (req, res) => {
   for (const key of ['v1Requests', 'v1ClaimBanner', 'v1Value', 'v1Value-day', 'v1Value-month', 'v1Value-year', 'v1Discovered', 'v1Note', 'v1Decision', 'v1ApproveNote', 'v1RejectNote']) {
     delete req.session.data[key]
@@ -1206,10 +1220,10 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
   res.redirect(v1Path + '/claim-details')
 })
 
-// Reviewing a change request: a team lead approves or rejects it.
-// Rejecting needs a reason, approving does not. Requests that are no
-// longer waiting, or that the team lead made themselves, show without the
-// form.
+// Reviewing a change request: a team lead approves or rejects it, as on
+// the live withdrawal review page, with no note. Anyone can open a
+// request. Case officers, the team lead who asked for it, and requests
+// that are no longer waiting show without the form.
 function findV1Request (res, id) {
   const request = res.locals.v1Requests.find(item => item.id === id)
   if (!request) {
@@ -1256,24 +1270,19 @@ router.post(v1Path + '/review/:id', (req, res, next) => {
     return res.redirect(v1Path + '/review/' + encodeURIComponent(found.request.id))
   }
   const decision = formAnswer(req, 'v1Decision')
-  const note = formAnswer(req, decision === 'rejected' ? 'v1RejectNote' : 'v1ApproveNote')
   const errors = {}
   if (decision !== 'approved' && decision !== 'rejected') {
-    errors.v1Decision = 'Select if you approve or reject this change'
-  } else if (decision === 'rejected' && !note) {
-    errors.v1RejectNote = 'Enter why you are rejecting this change'
+    errors.v1Decision = 'Select if you approve or reject the change'
   }
   if (Object.keys(errors).length) {
     return renderV1Review(res, found, { errors, values: req.body })
   }
   const data = req.session.data
   data.v1Requests = v1RequestsOf(data).map(item => item.id === found.request.id
-    ? { ...item, status: decision, decision: { by: userKey, date: todayInLondon(), time: v1TimeNow(), note } }
+    ? { ...item, status: decision, decision: { by: userKey, date: todayInLondon(), time: v1TimeNow(), note: '' } }
     : item)
   data.v1ClaimBanner = { action: decision, name: found.field.name, by: personas[found.request.by].fullName }
-  for (const key of ['v1Decision', 'v1ApproveNote', 'v1RejectNote']) {
-    delete data[key]
-  }
+  delete data.v1Decision
   res.redirect(v1Path + '/claim-details')
 })
 

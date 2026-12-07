@@ -58,6 +58,177 @@
   margin-left: 15px;
 }
 
+// Prototype options (temporary prototype tool, Back office 1.0 pages)
+// -------------------------------------------------------------------
+// Not part of the designs and not for production. The button sits at the
+// top right of the blue header, where the widescreen toggle was, and
+// opens a panel (a popover, so no JavaScript) for switching persona and
+// turning widescreen on. See layouts/v1-optimisation.html.
+
+$app-persona-avatar-size: 48px;
+
+.app-prototype-options-button {
+  @include govuk-font($size: 16, $weight: bold);
+  display: inline-flex;
+  align-items: center;
+  order: 2;
+  margin-left: 15px;
+  padding: 3px 14px 3px 3px;
+  border: 1px solid rgba(govuk-colour("white"), .7);
+  border-radius: 999px;
+  color: govuk-colour("white");
+  background: rgba(govuk-colour("white"), .1);
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(govuk-colour("white"), .2);
+  }
+
+  &:focus {
+    outline: $govuk-focus-width solid transparent;
+    border-color: $govuk-focus-colour;
+    color: $govuk-focus-text-colour;
+    background: $govuk-focus-colour;
+    box-shadow: 0 0 0 $govuk-focus-width $govuk-focus-text-colour;
+  }
+}
+
+.app-prototype-options-button__avatar {
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.app-prototype-options {
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 30px));
+  max-height: calc(100vh - 30px);
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  color: $govuk-text-colour;
+  background: govuk-colour("white");
+  box-shadow: 0 20px 60px rgba(govuk-colour("black"), .45);
+
+  &::backdrop {
+    background: rgba(govuk-colour("black"), .6);
+  }
+
+  &:popover-open {
+    animation: app-prototype-options-in .2s ease-out;
+  }
+}
+
+@keyframes app-prototype-options-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-prototype-options:popover-open {
+    animation: none;
+  }
+}
+
+.app-prototype-options__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 20px 15px;
+  border-bottom: 1px solid rgba(govuk-colour("white"), .3);
+  color: govuk-colour("white");
+  background: $govuk-brand-colour;
+}
+
+.app-prototype-options__title {
+  @include govuk-font($size: 24, $weight: bold);
+  margin: 0;
+}
+
+.app-prototype-options__subtitle {
+  @include govuk-font($size: 16);
+  margin: 5px 0 0;
+}
+
+.app-prototype-options__close {
+  @include govuk-font($size: 16);
+  margin-left: 15px;
+  padding: 2px 4px;
+  border: 0;
+  color: govuk-colour("white");
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+}
+
+.app-prototype-options__body {
+  padding: 20px;
+}
+
+// Each persona is a tile with their photo, name and role. The radio
+// circle is moved down to sit level with the photo.
+.app-persona-radios .govuk-radios__item {
+  margin-bottom: 10px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border: 2px solid $govuk-border-colour;
+  float: none;
+
+  &:has(.govuk-radios__input:checked) {
+    border-color: $govuk-brand-colour;
+    background: govuk-tint($govuk-brand-colour, 92%);
+  }
+
+  .govuk-radios__input,
+  .govuk-radios__label::before {
+    top: 12px;
+    left: 8px;
+  }
+
+  .govuk-radios__label::after {
+    top: 22px;
+    left: 18px;
+  }
+}
+
+.app-persona-radios .govuk-radios__label {
+  display: block;
+  padding: 0 10px 0 25px;
+}
+
+.app-persona-option {
+  display: flex;
+  align-items: center;
+}
+
+.app-persona-option__avatar {
+  flex: none;
+  width: $app-persona-avatar-size;
+  height: $app-persona-avatar-size;
+  margin-right: 15px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.app-persona-option__name {
+  display: block;
+  @include govuk-typography-weight-bold;
+}
+
+.app-persona-option__role {
+  display: block;
+  @include govuk-font($size: 16);
+  color: $govuk-secondary-text-colour;
+}
+
 // Signed-in user in the service navigation
 // ----------------------------------------
 // GOV.UK Frontend 6 can put the service navigation's end slot inline, to the
