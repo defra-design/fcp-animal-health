@@ -55,9 +55,9 @@
 
 module.exports = {
   number: 'REPI-H224-5SUN',
-  // On hold, as in the RPA's claim page design (8 December 2026), so the
-  // page shows "Move claim to ‘in check’". The QA claim was In check.
-  status: 'On hold',
+  // In check, as on the QA site (Steve, 8 December 2026). It was briefly
+  // On hold, to show "Move claim to ‘in check’" from the RPA's design.
+  status: 'In check',
   flagged: true,
   businessName: 'R HAZELL',
 
@@ -78,7 +78,7 @@ module.exports = {
   },
 
   fields: [
-    { id: 'status', label: 'Status', type: 'status', value: 'On hold' },
+    { id: 'status', label: 'Status', type: 'status', value: 'In check' },
     { id: 'claimDate', label: 'Claim date', type: 'date', value: '2026-10-14' },
     { id: 'businessName', label: 'Business name', value: 'R HAZELL' },
     { id: 'livestock', label: 'Livestock', value: 'Pigs' },
@@ -99,7 +99,7 @@ module.exports = {
   ],
 
   history: [
-    { date: '2026-10-14', time: '15:24:06', action: 'Moved to ‘On hold’', user: 'admin', note: '' }
+    { date: '2026-10-14', time: '15:24:06', action: 'Moved to ‘In Check’', user: 'admin', note: '' }
   ],
 
   requests: [
