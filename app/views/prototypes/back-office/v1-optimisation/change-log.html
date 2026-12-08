@@ -5,8 +5,9 @@
   ==========
 
   Where team leads find changes and withdrawals to review: 1.0 has no
-  Review link on the claim. Matches the RPA's old design (8 December
-  2026): "Filter by" (Pending changes first), then a table of Agreement
+  Review link on the claim. Matches the RPA's design (8 December
+  2026): Agreement type (All types first) and Status (Pending changes
+  first) filters, then a table of Agreement
   number, Claim number and type, Change, Change date, Status and Details,
   with a "View change" link to the review page.
 
@@ -17,15 +18,20 @@
   the date and time).
 
   Differences from the design:
-  - the filter has an "Apply filter" button. The design changes the list
-    as soon as you pick an option, which GOV.UK advises against: it
+  - the filters have an "Apply filters" button. The design changes the
+    list as soon as you pick an option, which GOV.UK advises against: it
     surprises screen reader and keyboard users
   - no pagination, as there is only one page. GOV.UK pagination is not
     shown for a single page
   - the agreement link goes nowhere, as the agreement page is not built
 
-  The filter is v1ChangeLogFilter in session data (the Prototype Kit
-  saves the query string), so it is kept when you come back.
+  The agreement type options match the 2.0 change log's schemes. The
+  example claim's agreement is IAHW, so Poultry Biosecurity Review (PBR)
+  shows nothing.
+
+  The filters are v1ChangeLogType and v1ChangeLogFilter (status) in
+  session data (the Prototype Kit saves the query string), so they are
+  kept when you come back.
 
   Built only with GOV.UK Frontend and MOJ Frontend macros and classes.
 #}
@@ -36,6 +42,9 @@
 
 {% block content %}
   {% set filter = data.v1ChangeLogFilter or "pending" %}
+  {% set typeFilter = data.v1ChangeLogType or "all" %}
+  {# The agreement type is the start of the agreement number, for example IAHW #}
+  {% set agreementType = v1Claim.agreement.number.split("-")[0] %}
   {% set statusTags = {
     pending: { text: "Pending", classes: "govuk-tag--yellow" },
     approved: { text: "Approved", classes: "govuk-tag--green" },
@@ -47,9 +56,10 @@
 
   {% set rows = [] %}
   {% for request in v1Requests | reverse %}
-    {% if filter == "all" or request.status == filter %}
+    {% if (filter == "all" or request.status == filter) and (typeFilter == "all" or typeFilter == agreementType) %}
       {% if request.type == "withdrawal" %}
-        {% set change = "Claim withdrawn" %}
+        {# "Withdraw claim", not "Claim withdrawn" (Steve, 8 December 2026) #}
+        {% set change = "Withdraw claim" %}
       {% else %}
         {% set change = v1FieldById[request.fieldId].label + " changed" %}
       {% endif %}
@@ -70,19 +80,36 @@
   <h1 class="govuk-heading-xl">Change log</h1>
 
   <form method="get" action="{{ projectPath }}/change-log" novalidate>
-    {{ govukSelect({
-      id: "v1ChangeLogFilter",
-      name: "v1ChangeLogFilter",
-      label: { text: "Filter by" },
-      items: [
-        { value: "pending", text: "Pending changes", selected: filter == "pending" },
-        { value: "approved", text: "Approved changes", selected: filter == "approved" },
-        { value: "rejected", text: "Rejected changes", selected: filter == "rejected" },
-        { value: "superseded", text: "Superseded changes", selected: filter == "superseded" },
-        { value: "all", text: "All changes", selected: filter == "all" }
-      ]
-    }) }}
-    {{ govukButton({ text: "Apply filter", classes: "govuk-button--secondary" }) }}
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-one-third">
+        {{ govukSelect({
+          id: "v1ChangeLogType",
+          name: "v1ChangeLogType",
+          label: { text: "Agreement type", classes: "govuk-label--s" },
+          classes: "govuk-!-width-full",
+          items: [
+            { value: "all", text: "All types", selected: typeFilter == "all" },
+            { value: "IAHW", text: "Improve Animal Health and Welfare (IAHW)", selected: typeFilter == "IAHW" },
+            { value: "PBR", text: "Poultry Biosecurity Review (PBR)", selected: typeFilter == "PBR" }
+          ]
+        }) }}
+      </div>
+      <div class="govuk-grid-column-one-third">
+        {{ govukSelect({
+          id: "v1ChangeLogFilter",
+          name: "v1ChangeLogFilter",
+          label: { text: "Status", classes: "govuk-label--s" },
+          items: [
+            { value: "pending", text: "Pending changes", selected: filter == "pending" },
+            { value: "approved", text: "Approved changes", selected: filter == "approved" },
+            { value: "rejected", text: "Rejected changes", selected: filter == "rejected" },
+            { value: "superseded", text: "Superseded changes", selected: filter == "superseded" },
+            { value: "all", text: "All changes", selected: filter == "all" }
+          ]
+        }) }}
+      </div>
+    </div>
+    {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
   </form>
 
   {% if rows | length %}
@@ -101,6 +128,6 @@
       rows: rows
     }) }}
   {% else %}
-    <p class="govuk-body">There are no changes that match this filter.</p>
+    <p class="govuk-body">There are no changes that match these filters.</p>
   {% endif %}
 {% endblock %}

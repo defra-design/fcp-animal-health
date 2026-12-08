@@ -35,7 +35,8 @@
     for a claim on hold, what to do next and "Move claim to ‘in check’",
     then "Withdraw claim" (v1-optimisation/withdraw.html). A withdrawal
     is a request a team lead approves, like a change. While one is
-    waiting, the button is replaced by who asked and when. An approved
+    waiting, the button is hidden, with no message (Steve, 8 December
+    2026). An approved
     withdrawal makes the status Withdrawn. The example claim is on hold,
     as in the design. (The QA claim was in check, with Recommend to pay
     and Recommend to reject, which still show for a claim in check.)
@@ -193,16 +194,11 @@
       </div>
     {% endif %}
 
-    {% if claim.status != "Withdrawn" %}
+    {# No message while a withdrawal waits for approval, as in the live
+       service: the button is just not there #}
+    {% if claim.status != "Withdrawn" and not claim.pendingWithdrawal %}
       <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
-      {% if claim.pendingWithdrawal %}
-        {{ govukInsetText({
-          text: personas[claim.pendingWithdrawal.by].fullName + " asked to withdraw this claim on " + (claim.pendingWithdrawal.date | liveDate) + ". A team lead needs to approve it.",
-          classes: "govuk-!-margin-bottom-0"
-        }) }}
-      {% else %}
-        {{ govukButton({ text: "Withdraw claim", href: claimPath + "/withdraw", classes: "govuk-button--warning govuk-!-margin-bottom-0" }) }}
-      {% endif %}
+      {{ govukButton({ text: "Withdraw claim", href: claimPath + "/withdraw", classes: "govuk-button--warning govuk-!-margin-bottom-0" }) }}
     {% endif %}
   {% endset %}
 

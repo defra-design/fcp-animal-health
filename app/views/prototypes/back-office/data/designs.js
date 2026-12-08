@@ -233,7 +233,7 @@ module.exports = [
   {
     type: 'Screen',
     title: 'Change log',
-    description: 'Where team leads find changes and withdrawals to review: Filter by (Pending changes first), then each request with its agreement, claim number and type, the change, its date, its own status and a View change link. As in the RPA’s old design.',
+    description: 'Where team leads find changes and withdrawals to review: Agreement type and Status filters (Pending changes first), then each request with its agreement, claim number and type, the change, its date, its own status and a View change link. As in the RPA’s old design.',
     version: '1.0',
     lastUpdated: '2026-12-08',
     project: 'Back office 1.0 optimisation',

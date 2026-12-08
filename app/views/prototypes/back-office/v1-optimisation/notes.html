@@ -73,9 +73,9 @@
         <li><a class="govuk-link" href="{{ projectPath }}/change-log">Design<span class="govuk-visually-hidden">: change log</span></a></li>
       </ul>
       <ol class="govuk-list govuk-list--number">
-        <li><strong>The change log follows the RPA’s old design</strong> (8 December 2026): “Filter by”, starting on “Pending changes”, then a table of agreement number, claim number and type (for example “Review”), the change (for example “Date of visit changed” or “Claim withdrawn”), change date, status and a “View change” link to the review page. Newest first, and the change date can be sorted.</li>
-        <li><strong>Each request has its own row and status</strong>: Pending, Approved, Rejected or Superseded. The filter can show any of these, or all changes.</li>
-        <li><strong>The filter has an “Apply filter” button.</strong> In the design, the list changes as soon as you pick an option. GOV.UK advises against that, as it can surprise screen reader and keyboard users.</li>
+        <li><strong>The change log follows the RPA’s design</strong> (8 December 2026): Agreement type and Status filters, starting on “All types” and “Pending changes”, then a table of agreement number, claim number and type (for example “Review”), the change (for example “Date of visit changed” or “Withdraw claim”), change date, status and a “View change” link to the review page. Newest first, and the change date can be sorted. The agreement types match the 2.0 change log: Improve Animal Health and Welfare (IAHW) and Poultry Biosecurity Review (PBR).</li>
+        <li><strong>Each request has its own row and status</strong>: Pending, Approved, Rejected or Superseded. The Status filter can show any of these, or all changes.</li>
+        <li><strong>The filters have an “Apply filters” button.</strong> In the design, the list changes as soon as you pick an option. GOV.UK advises against that, as it can surprise screen reader and keyboard users.</li>
         <li><strong>No pagination</strong>, as the example has only one page, and GOV.UK pagination is not shown for a single page.</li>
       </ol>
 
@@ -99,7 +99,7 @@
       <ol class="govuk-list govuk-list--number">
         <li><strong>Under the claim details, a claim on hold says what to do next</strong>, as in the RPA’s design (8 December 2026): “If you recommend this claim for a full verification check, move it to ‘in check’. If no further checks are required, you do not need to do anything. The claim will automatically move to ‘ready to pay’.”, then “Move claim to ‘in check’”, which is not built yet. The example claim is on hold to show this. The QA claim was in check, and a claim in check still shows Recommend to pay and Recommend to reject.</li>
         <li><strong>“Withdraw claim” is a red (warning) button</strong> under a line, at the bottom of the claim details, as in the design. It opens “Are you sure you want to withdraw this claim?”, with the claim number, the warning “Once this withdrawal is approved, this action cannot be undone.”, the reason, and Withdraw (red) and Cancel. The design’s “Once this withdrawn is approved” and “Reasons for withdrawn” read as typos, so the page says “withdrawal”, and “Reason for withdrawal”, as on the review page.</li>
-        <li><strong>A withdrawal needs a team lead’s approval</strong>, like a change, and a team lead cannot approve their own. While it waits, the claim says who asked and when, in place of the button. Approving it makes the claim’s status Withdrawn. It shows in the history as “Claim withdrawal requested”, with the reason, and “Claim withdrawal approved” or “rejected”.</li>
+        <li><strong>A withdrawal needs a team lead’s approval</strong>, like a change, and a team lead cannot approve their own. While it waits, the button is hidden, with no message, as the live page has none (8 December 2026). Approving it makes the claim’s status Withdrawn. It shows in the history as “Claim withdrawal requested”, with the reason, and “Claim withdrawal approved” or “rejected”.</li>
       </ol>
 
       <h3 class="govuk-heading-m">History</h3>
