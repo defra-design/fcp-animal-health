@@ -1,0 +1,37 @@
+{% extends "prototypes/back-office/layouts/v1-change-detail.html" %}
+
+{#
+  Change test result
+  ==================
+
+  Backlog item 1. The test result is Positive or Negative, so the only new
+  value is the other one. It is a single checkbox to tick (Steve's choice,
+  so the user actively makes the change), rather than 2 radios, where
+  picking the current value would only give an error. The livestock shows
+  under the claim number, as the test depends on it (cattle, sheep or
+  pigs).
+
+  The rest of the page is in layouts/v1-change-detail.html.
+#}
+
+{% block aboutClaim %}
+  <p class="govuk-body govuk-!-margin-bottom-2"><strong>Livestock:</strong> {{ v1FieldById.livestock.value }}</p>
+{% endblock %}
+
+{% block newValue %}
+  {% set items = [] %}
+  {% for option in field.options %}
+    {% if option != field.value %}
+      {% set items = (items.push({ value: option, text: option, checked: values and values.v1Value == option }), items) %}
+    {% endif %}
+  {% endfor %}
+  {{ govukCheckboxes({
+    idPrefix: "v1Value",
+    name: "v1Value",
+    fieldset: {
+      legend: { text: "New " + field.name, classes: "govuk-fieldset__legend--m" }
+    },
+    items: items,
+    errorMessage: { text: errors.v1Value } if errors and errors.v1Value
+  }) }}
+{% endblock %}

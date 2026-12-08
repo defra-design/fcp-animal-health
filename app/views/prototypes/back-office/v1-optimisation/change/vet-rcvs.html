@@ -1,0 +1,23 @@
+{% extends "prototypes/back-office/layouts/v1-change-detail.html" %}
+
+{#
+  Change vet’s RCVS number
+  ========================
+
+  Backlog item 7. A text input. The prototype does not check the RCVS
+  number's format.
+
+  The rest of the page is in layouts/v1-change-detail.html.
+#}
+
+{% block newValue %}
+  {{ govukInput({
+    label: { text: "New " + field.name, classes: "govuk-label--m" },
+    id: "v1Value",
+    name: "v1Value",
+    value: values.v1Value if values,
+    classes: "govuk-input--width-10",
+    spellcheck: false,
+    errorMessage: { text: errors.v1Value } if errors and errors.v1Value
+  }) }}
+{% endblock %}

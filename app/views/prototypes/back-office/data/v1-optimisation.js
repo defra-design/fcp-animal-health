@@ -29,6 +29,9 @@
 //   hint   - optional hint for the new value on the update page
 //   format - optional pattern the new value must match, with formatError
 //            the message when it does not (the herd CPH)
+//   example - for fields with a page: an example change (to, discovered,
+//            note), for the review links on the project index
+//            (v1-optimisation/review/example/<page> in routes.js)
 //
 //   value is what the farmer submitted. The claim shows it with any
 //   approved requests applied.
@@ -80,19 +83,19 @@ module.exports = {
     { id: 'businessName', label: 'Business name', value: 'R HAZELL' },
     { id: 'livestock', label: 'Livestock', value: 'Pigs' },
     { id: 'typeOfVisit', label: 'Type of visit', value: 'Animal health and welfare review' },
-    { id: 'dateOfVisit', label: 'Date of visit', type: 'date', value: '2026-11-25', change: true, page: 'date-of-visit', name: 'date of visit' },
+    { id: 'dateOfVisit', label: 'Date of visit', type: 'date', value: '2026-11-25', change: true, page: 'date-of-visit', name: 'date of visit', example: { to: '2026-10-14', discovered: 'evidence', note: 'The date of visit is after the claim date. The vet summary says 14 October.' } },
     { id: 'herdName', label: 'Herd name', value: 'Shah Show and Tell' },
-    { id: 'herdCph', label: 'Herd CPH', value: '12/345/2345', page: 'herd-cph', name: 'herd CPH', hint: 'For example, 12/345/6789', format: /^\d{2}\/\d{3}\/\d{4}$/, formatError: 'Enter the herd CPH in the correct format, like 12/345/6789' },
+    { id: 'herdCph', label: 'Herd CPH', value: '12/345/2345', page: 'herd-cph', name: 'herd CPH', hint: 'For example, 12/345/6789', format: /^\d{2}\/\d{3}\/\d{4}$/, formatError: 'Enter the herd CPH in the correct format, like 12/345/6789', example: { to: '12/345/2354', discovered: 'customer', note: 'The customer called to say the last 2 digits of the CPH were the wrong way round.' } },
     { id: 'onlyHerd', label: 'Is this the only herd on this SBI?', value: 'Yes' },
     { id: 'herdReasons', label: 'Reasons the herd is separate', type: 'list', value: ['This is the only herd'] },
-    { id: 'dateOfSampling', label: 'Date of sampling', type: 'date', value: '2026-10-14', page: 'date-of-sampling', name: 'date of sampling' },
+    { id: 'dateOfSampling', label: 'Date of sampling', type: 'date', value: '2026-10-14', page: 'date-of-sampling', name: 'date of sampling', example: { to: '2026-10-13', discovered: 'evidence', note: 'The lab report gives 13 October as the date the samples were taken.' } },
     { id: 'pigs51OrMore', label: '51 or more pigs', value: 'Yes' },
     { id: 'bloodSamples', label: 'Number of blood samples taken', value: '30' },
-    { id: 'vetName', label: 'Vet’s name', value: 'Amelia', change: true, page: 'vet-name', name: 'vet’s name' },
-    { id: 'vetRcvs', label: 'Vet’s RCVS number', value: '123465X', change: true, page: 'vet-rcvs', name: 'vet’s RCVS number' },
+    { id: 'vetName', label: 'Vet’s name', value: 'Amelia', change: true, page: 'vet-name', name: 'vet’s name', example: { to: 'Amelia Jones', discovered: 'evidence', note: 'The vet summary gives her full name, Amelia Jones.' } },
+    { id: 'vetRcvs', label: 'Vet’s RCVS number', value: '123465X', change: true, page: 'vet-rcvs', name: 'vet’s RCVS number', example: { to: '1234567', discovered: 'customer', note: 'The vet’s practice emailed with the correct RCVS number.' } },
     { id: 'animalsTested', label: 'Number of animals tested', value: '50' },
-    { id: 'urn', label: 'Unique lab reference number (URN)', value: 'URN8914224', page: 'urn', name: 'unique lab reference number (URN)' },
-    { id: 'testResult', label: 'Test result', type: 'radios', options: ['Positive', 'Negative'], value: 'Positive', page: 'test-result', name: 'test result' }
+    { id: 'urn', label: 'Unique lab reference number (URN)', value: 'URN8914224', page: 'urn', name: 'unique lab reference number (URN)', example: { to: 'URN8914242', discovered: 'evidence', note: 'The URN on the lab report ends 242, not 224.' } },
+    { id: 'testResult', label: 'Test result', type: 'radios', options: ['Positive', 'Negative'], value: 'Positive', page: 'test-result', name: 'test result', example: { to: 'Negative', discovered: 'evidence', note: 'The lab corrected the result. The amended lab report says negative.' } }
   ],
 
   history: [

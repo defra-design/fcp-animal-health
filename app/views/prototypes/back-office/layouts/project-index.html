@@ -19,6 +19,10 @@
   drafts. If it sets hideCurrentDesigns to true, the current designs are
   not listed at all.
 
+  A design with pages (a list of { title, links: [{ text, url }] }) has a
+  nested list of them under its description, for example each 1.0 change
+  page with links to its form and its review.
+
   If the index sets showSidebar to true, the designs sit in a two-thirds
   column, with the sidebar block in a one-third column to the right, for
   example for links to previous designs. On small screens the sidebar
@@ -42,6 +46,18 @@
       {% set designHtml %}
         <a class="govuk-link govuk-!-font-weight-bold" href="{{ item.url }}">{{ item.title }}</a>
         <p class="govuk-body-s govuk-!-margin-top-1 govuk-!-margin-bottom-0">{{ item.description }}</p>
+        {% if item.pages %}
+          <ul class="govuk-list govuk-list--bullet govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">
+            {% for page in item.pages %}
+              <li>
+                {{ page.title }}:
+                {% for link in page.links %}
+                  <a class="govuk-link" href="{{ link.url }}">{{ link.text }}<span class="govuk-visually-hidden"> {{ page.title }}</span></a>{{ "," if not loop.last }}
+                {% endfor %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
       {% endset %}
       {% set rows = (rows.push([
         { html: designHtml },

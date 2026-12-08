@@ -1,0 +1,107 @@
+{% extends "prototypes/back-office/layouts/v1-optimisation.html" %}
+
+{#
+  Shared layout for the 1.0 change pages
+  ======================================
+
+  Each claim detail in the backlog has a page of its own in
+  app/views/prototypes/back-office/v1-optimisation/change/, for example
+  change/test-result.html, which extends this. routes.js renders it with
+  field, the claim field from
+  app/views/prototypes/back-office/data/v1-optimisation.js.
+
+  The layout follows the withdraw page (v1-optimisation/withdraw.html, from
+  the RPA's design, 8 December 2026): a heading, "Claim number:" in bold,
+  the current value the same way, a warning, the form, then a primary
+  button and a grey Cancel button.
+
+  Each page fills in:
+  - aboutClaim (optional): more about the claim, under the claim number,
+    for example the livestock on the test result page
+  - newValue: the question for the new value, with its own input
+
+  The rest is the same on every page:
+  - the new value starts empty, so the change is deliberate (GOV.UK's
+    advice to pre-fill is for users changing their own answers)
+  - "How the issue was discovered" and "Enter details on why this change
+    is needed", as on the live withdrawal form (Olayinka, 3 December
+    2026). Both are required
+  - if the detail already has a change waiting for approval, a warning
+    says who asked for what, and that this change replaces it
+  - every change needs a team lead's approval, so the button says "Send
+    for approval". It goes back to the claim, which shows the change as
+    pending. Cancel and the back link go back to the claim
+
+  Built only with GOV.UK Frontend macros and classes.
+#}
+
+{% set claimPath = "/prototypes/back-office/v1-optimisation/claim-details" %}
+{% set backLinkHref = claimPath %}
+{% set navActive = "claims" %}
+{% set pageName = ("Error: " if errors else "") + "Change " + field.name %}
+
+{% block content %}
+  {% set currentValue = (field.value | liveDate) if field.type == "date" else field.value %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errors %}
+        {% set errorList = [] %}
+        {% for key, message in errors %}
+          {% set errorList = (errorList.push({ text: message, href: "#" + key + ("-day" if key == "v1Value" and field.type == "date" else "") }), errorList) %}
+        {% endfor %}
+        {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">Change {{ field.name }}</h1>
+
+      <p class="govuk-body govuk-!-margin-bottom-2"><strong>Claim number:</strong> {{ v1Claim.number }}</p>
+      {% block aboutClaim %}{% endblock %}
+      <p class="govuk-body"><strong>Current {{ field.name }}:</strong> {{ currentValue }}</p>
+
+      {% if field.pending %}
+        {% set pendingValue = (field.pending.to | liveDate) if field.type == "date" else field.pending.to %}
+        {{ govukWarningText({
+          text: personas[field.pending.by].fullName + " asked to change this to " + pendingValue + " on " + (field.pending.date | liveDate) + ". It is waiting for approval. If you send a change, it replaces theirs."
+        }) }}
+      {% else %}
+        {{ govukWarningText({
+          text: "A team lead needs to approve this change before the claim is updated."
+        }) }}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% block newValue %}{% endblock %}
+
+        {% set discoveredItems = [] %}
+        {% for key, option in changeDiscovered %}
+          {% set discoveredItems = (discoveredItems.push({ value: key, text: option.text, checked: values and values.v1Discovered == key }), discoveredItems) %}
+        {% endfor %}
+        {{ govukRadios({
+          idPrefix: "v1Discovered",
+          name: "v1Discovered",
+          fieldset: {
+            legend: { text: "How the issue was discovered", classes: "govuk-fieldset__legend--m" }
+          },
+          items: discoveredItems,
+          errorMessage: { text: errors.v1Discovered } if errors and errors.v1Discovered
+        }) }}
+
+        {{ govukTextarea({
+          label: { text: "Enter details on why this change is needed", classes: "govuk-label--m" },
+          hint: { text: "Say how the change came about and why it is needed, in as much detail as you can. The team lead who approves it will see this, and it is kept in the claim history." },
+          id: "v1Note",
+          name: "v1Note",
+          rows: 3,
+          value: values.v1Note if values,
+          errorMessage: { text: errors.v1Note } if errors and errors.v1Note
+        }) }}
+
+        <div class="govuk-button-group">
+          {{ govukButton({ text: "Send for approval" }) }}
+          {{ govukButton({ text: "Cancel", classes: "govuk-button--secondary", href: claimPath }) }}
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

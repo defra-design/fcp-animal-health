@@ -1,0 +1,33 @@
+{% extends "prototypes/back-office/layouts/v1-change-detail.html" %}
+
+{#
+  Change date of sampling
+  =======================
+
+  Backlog item 3 ("sample date"). A date input. The prototype does not
+  check the date against the date of visit or claim date.
+
+  The rest of the page is in layouts/v1-change-detail.html.
+#}
+
+{% block newValue %}
+  {% if values %}
+    {% set day = values["v1Value-day"] %}
+    {% set month = values["v1Value-month"] %}
+    {% set year = values["v1Value-year"] %}
+  {% endif %}
+  {{ govukDateInput({
+    id: "v1Value",
+    namePrefix: "v1Value",
+    fieldset: {
+      legend: { text: "New " + field.name, classes: "govuk-fieldset__legend--m" }
+    },
+    hint: { text: "For example, 27 3 2026" },
+    errorMessage: { text: errors.v1Value } if errors and errors.v1Value,
+    items: [
+      { name: "day", classes: "govuk-input--width-2" + (" govuk-input--error" if errors and errors.v1Value), value: day },
+      { name: "month", classes: "govuk-input--width-2" + (" govuk-input--error" if errors and errors.v1Value), value: month },
+      { name: "year", classes: "govuk-input--width-4" + (" govuk-input--error" if errors and errors.v1Value), value: year }
+    ]
+  }) }}
+{% endblock %}

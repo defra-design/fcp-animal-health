@@ -316,12 +316,23 @@ module.exports = [
   },
   {
     type: 'Screen',
-    title: 'Update a claim detail',
-    description: 'A page of its own for changing the date of visit, vet’s name, vet’s RCVS number or test result, showing the current value, with a note saying why, instead of a form in the middle of the claim. Every change is sent to a team lead for approval, and replaces any change still waiting.',
-    version: '1.1',
-    lastUpdated: '2026-12-03',
+    title: 'Change a claim detail',
+    description: 'A page of its own for each detail in the backlog, laid out like the withdraw page: the claim number, the current value, the new value, how the issue was discovered and why. Every change goes to a team lead for approval. Its review page is “Change <detail> for claim <number>”, with “Approve or reject the change?” for a team lead who did not ask for it. A Review link adds an example change waiting for approval if there is none.',
+    version: '2.0',
+    lastUpdated: '2026-12-08',
     project: 'Back office 1.0 optimisation',
-    url: '/prototypes/back-office/v1-optimisation/change/date-of-visit'
+    url: '/prototypes/back-office/v1-optimisation/change/test-result',
+    // Each change page and its review, listed under the description on
+    // the project index (layouts/project-index.html)
+    pages: [
+      { title: 'Test result', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/test-result' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/test-result' }] },
+      { title: 'Unique lab reference number (URN)', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/urn' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/urn' }] },
+      { title: 'Date of sampling', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/date-of-sampling' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/date-of-sampling' }] },
+      { title: 'Date of visit', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/date-of-visit' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/date-of-visit' }] },
+      { title: 'Herd CPH', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/herd-cph' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/herd-cph' }] },
+      { title: 'Vet’s name', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/vet-name' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/vet-name' }] },
+      { title: 'Vet’s RCVS number', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/vet-rcvs' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/vet-rcvs' }] }
+    ]
   },
   {
     type: 'Screen',
@@ -331,15 +342,6 @@ module.exports = [
     lastUpdated: '2026-12-08',
     project: 'Back office 1.0 optimisation',
     url: '/prototypes/back-office/v1-optimisation/withdraw'
-  },
-  {
-    type: 'Screen',
-    title: 'Review a change',
-    description: '“Change date of visit for claim <number>”: the original and updated values, how the issue was discovered and the reasons for change, then “Approve or reject the change?” for a team lead who did not ask for it. Everyone else sees it without the question. Team leads find it from the change log.',
-    version: '1.2',
-    lastUpdated: '2026-12-08',
-    project: 'Back office 1.0 optimisation',
-    url: '/prototypes/back-office/v1-optimisation/review'
   },
   {
     type: 'Screen',

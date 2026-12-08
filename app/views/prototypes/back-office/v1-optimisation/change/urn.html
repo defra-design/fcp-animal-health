@@ -1,0 +1,23 @@
+{% extends "prototypes/back-office/layouts/v1-change-detail.html" %}
+
+{#
+  Change unique lab reference number (URN)
+  ========================================
+
+  Backlog item 2. A text input. The prototype does not check the URN's
+  format.
+
+  The rest of the page is in layouts/v1-change-detail.html.
+#}
+
+{% block newValue %}
+  {{ govukInput({
+    label: { text: "New " + field.name, classes: "govuk-label--m" },
+    id: "v1Value",
+    name: "v1Value",
+    value: values.v1Value if values,
+    classes: "govuk-input--width-10",
+    spellcheck: false,
+    errorMessage: { text: errors.v1Value } if errors and errors.v1Value
+  }) }}
+{% endblock %}

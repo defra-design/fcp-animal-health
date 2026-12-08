@@ -1183,9 +1183,10 @@ function findV1Field (res, page) {
   return res.locals.v1Claim.fields.find(field => field.page === page)
 }
 
+// Each detail has a page of its own, v1-optimisation/change/<page>.html
 function renderV1Change (res, field, extra = {}) {
-  res.locals.design = designs.find(design => design.url === v1Path + '/change')
-  res.render('prototypes/back-office/v1-optimisation/change', { field, ...extra })
+  res.locals.design = designs.find(design => design.url === v1Path + '/change/' + field.page)
+  res.render('prototypes/back-office/v1-optimisation/change/' + field.page, { field, ...extra })
 }
 
 router.get(v1Path + '/change/:page', (req, res, next) => {
@@ -1338,8 +1339,37 @@ router.get(v1Path + '/review', (req, res) => {
   res.redirect(v1Path + '/review/' + encodeURIComponent(request.id))
 })
 
-// review/withdrawal shows the latest withdrawal, until the change log is
-// built. With none, it goes back to the claim.
+// review/example/<page> opens a change to that detail waiting for
+// approval, for the review links on the project index. If there is none,
+// it first adds one, by Helen Marsh, with the example in the data file
+// (field.example).
+router.get(v1Path + '/review/example/:page', (req, res, next) => {
+  const field = findV1Field(res, req.params.page)
+  if (!field) {
+    return next()
+  }
+  if (field.pending) {
+    return res.redirect(v1Path + '/review/' + encodeURIComponent(field.pending.id))
+  }
+  const data = req.session.data
+  const request = {
+    id: 'request-' + Date.now(),
+    fieldId: field.id,
+    from: field.value,
+    to: field.example.to,
+    by: 'helenMarsh',
+    date: todayInLondon(),
+    time: v1TimeNow(),
+    discovered: field.example.discovered,
+    note: field.example.note,
+    status: 'pending'
+  }
+  data.v1Requests = [...v1RequestsOf(data), request]
+  res.redirect(v1Path + '/review/' + encodeURIComponent(request.id))
+})
+
+// review/withdrawal shows the latest withdrawal. With none, it goes back
+// to the claim.
 router.get(v1Path + '/review/withdrawal', (req, res) => {
   const withdrawals = res.locals.v1Requests.filter(item => item.type === 'withdrawal')
   if (!withdrawals.length) {
