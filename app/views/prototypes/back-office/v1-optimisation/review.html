@@ -1,25 +1,29 @@
 {% extends "prototypes/back-office/layouts/v1-optimisation.html" %}
 
 {#
-  Review a withdrawal
-  ===================
+  Review a change or a withdrawal
+  ===============================
 
-  The live service's withdrawal review page (RPA screenshots, 7 December
-  2026), with "Claim <number>" as the heading (Steve dropped the live
-  "withdrawn" on 7 December 2026, as it is not withdrawn until a team
-  lead approves it), with no caption, then the
-  claim number, date of withdrawal, reason for withdrawal, how the issue
-  was discovered and the details given when the withdrawal was asked for.
+  Where a team lead approves or rejects a request, from "View change" in
+  the change log (v1-optimisation/change-log.html). The back link goes
+  there. After a decision, it goes to the claim, with a banner. routes.js renders it with request and, for a
+  change to a claim detail, field.
+
+  2 layouts, from the RPA's designs:
+  - a change to a claim detail (reference design, 8 December 2026):
+    "Change <detail> for claim <number>", the original and updated
+    values, how the issue was discovered and the reasons for change.
+    The reference has only "Reasons for change". The change page also
+    asks how the issue was discovered, so that is here too
+  - a withdrawal (live withdrawal review page, 7 December 2026): "Claim
+    <number>" (Steve dropped the live "withdrawn", as it is not withdrawn
+    until approved), the claim number, date of withdrawal and reason. The
+    live page also shows how the issue was discovered and the details,
+    which show here only if the request has them: the withdraw page in
+    the RPA's design (withdraw.html) asks only for the reason
+
   Then "Approve or reject the change?" with "Save and continue". There is
   no note when approving or rejecting.
-
-  The 1.0 prototype has no withdrawal journey, so Steve chose (7 December
-  2026) to show a withdrawal here whichever request it is opened from:
-  the Review or View link next to a pending change on the claim. The date,
-  how the issue was discovered and the details come from that request.
-  The reason for withdrawal is example data (withdrawalReason in
-  app/views/prototypes/back-office/data/v1-optimisation.js). Approving or
-  rejecting decides that request, so the rest of the journey still works.
 
   2 views:
   - with the question: a team lead who did not ask for it, while it is
@@ -27,14 +31,17 @@
   - without it: case officers, the team lead who asked for it, and anyone
     once it has been decided. They can see it but not approve or reject it.
 
-  routes.js renders it with request and field.
-
   Built only with GOV.UK Frontend macros and classes.
 #}
 
+{% set isWithdrawal = request.type == "withdrawal" %}
 {% set claimPath = "/prototypes/back-office/v1-optimisation/claim-details" %}
-{% set backLinkHref = claimPath %}
-{% set pageName = ("Error: " if errors else "") + "Claim " + v1Claim.number %}
+{# Team leads come here from the change log #}
+{% set backLinkHref = "/prototypes/back-office/v1-optimisation/change-log" %}
+{% set heading = ("Claim " + v1Claim.number) if isWithdrawal else ("Change " + field.name + " for claim " + v1Claim.number) %}
+{% set pageName = ("Error: " if errors else "") + heading %}
+{# Team leads find requests to review from the change log #}
+{% set navActive = "changeLog" %}
 
 {% block content %}
   <div class="govuk-grid-row">
@@ -47,18 +54,33 @@
         {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
       {% endif %}
 
-      <h1 class="govuk-heading-l">Claim {{ v1Claim.number }}</h1>
-
-      {{ govukSummaryList({
-        classes: "govuk-!-margin-bottom-6",
-        rows: [
+      {% set discovered = changeDiscovered[request.discovered].text if changeDiscovered[request.discovered] %}
+      {% if isWithdrawal %}
+        <h1 class="govuk-heading-l">{{ heading }}</h1>
+        {% set rows = [
           { key: { text: "Claim number" }, value: { text: v1Claim.number } },
           { key: { text: "Date of withdrawal" }, value: { text: request.date | liveDate } },
-          { key: { text: "Reason for withdrawal" }, value: { text: v1Claim.withdrawalReason } },
-          { key: { text: "How the issue was discovered" }, value: { text: changeDiscovered[request.discovered].text if changeDiscovered[request.discovered] else "Not recorded" } },
-          { key: { text: "Details on why this claim should be withdrawn" }, value: { text: request.note or "None given" } }
-        ]
-      }) }}
+          { key: { text: "Reason for withdrawal" }, value: { text: request.reason } }
+        ] %}
+        {% if discovered %}
+          {% set rows = (rows.push({ key: { text: "How the issue was discovered" }, value: { text: discovered } }), rows) %}
+        {% endif %}
+        {% if request.note %}
+          {% set rows = (rows.push({ key: { text: "Details on why this claim should be withdrawn" }, value: { text: request.note } }), rows) %}
+        {% endif %}
+        {% set legendClasses = "govuk-fieldset__legend--s" %}
+      {% else %}
+        <h1 class="govuk-heading-xl">{{ heading }}</h1>
+        {% set rows = [
+          { key: { text: "Original " + field.name }, value: { text: (request.from | liveDate) if field.type == "date" else request.from } },
+          { key: { text: "Updated " + field.name }, value: { text: (request.to | liveDate) if field.type == "date" else request.to } },
+          { key: { text: "How the issue was discovered" }, value: { text: discovered or "Not recorded" } },
+          { key: { text: "Reasons for change" }, value: { text: request.note or "None given" } }
+        ] %}
+        {% set legendClasses = "govuk-fieldset__legend--m" %}
+      {% endif %}
+
+      {{ govukSummaryList({ classes: "govuk-!-margin-bottom-8", rows: rows }) }}
 
       {% if canReview %}
         <form method="post" novalidate>
@@ -66,7 +88,7 @@
             name: "v1Decision",
             idPrefix: "v1Decision",
             fieldset: {
-              legend: { text: "Approve or reject the change?", classes: "govuk-fieldset__legend--s" }
+              legend: { text: "Approve or reject the change?", classes: legendClasses }
             },
             errorMessage: { text: errors.v1Decision } if errors and errors.v1Decision,
             items: [

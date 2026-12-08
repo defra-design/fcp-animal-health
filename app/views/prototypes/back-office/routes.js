@@ -962,7 +962,9 @@ router.post(reviewPath + '/:changeId', (req, res, next) => {
 // v1-optimisation/review/<request id>. Until then the claim shows the
 // approved value, the proposed value and a "Pending approval" tag.
 // A new request for a field that already has one waiting replaces it: the
-// earlier request is "superseded". A team lead cannot review their own
+// earlier request is "superseded". Withdrawing the claim
+// (v1-optimisation/withdraw) is a request too, with type 'withdrawal' and
+// a reason. Once approved, the claim's status is Withdrawn. A team lead cannot review their own
 // request: another team lead must (see v1-optimisation/notes).
 //
 // The signed-in user is a persona key in session data (v1User). The
@@ -1007,10 +1009,16 @@ router.use(v1Path, (req, res, next) => {
   const userKey = data.v1User
   const requests = v1RequestsOf(data)
 
+  // A withdrawal is a request with type 'withdrawal' and a reason, and no
+  // field. Once approved, the claim's status is Withdrawn.
+  const withdrawn = requests.some(request => request.type === 'withdrawal' && request.status === 'approved')
+  const pendingWithdrawal = requests.find(request => request.type === 'withdrawal' && request.status === 'pending')
+  const status = withdrawn ? 'Withdrawn' : v1ClaimData.status
+
   // Approved values: the submitted values with approved requests applied,
   // oldest first
   const fields = v1ClaimData.fields.map(field => {
-    let value = field.value
+    let value = field.id === 'status' ? status : field.value
     for (const request of requests) {
       if (request.fieldId === field.id && request.status === 'approved') {
         value = request.to
@@ -1031,6 +1039,35 @@ router.use(v1Path, (req, res, next) => {
   // 'superseded' row comes just before the new request. order keeps rows
   // with the same date and time in that order.
   const requestEvents = requests.flatMap(request => {
+    if (request.type === 'withdrawal') {
+      const events = [{
+        date: request.date,
+        time: request.time,
+        order: 1,
+        action: 'Claim withdrawal requested',
+        details: [
+          { key: 'Reason for withdrawal', value: request.reason },
+          ...(changeDiscovered[request.discovered] ? [{ key: 'How the issue was discovered', value: changeDiscovered[request.discovered].text }] : []),
+          ...(request.note ? [{ key: 'Enter details on why this claim should be withdrawn', value: request.note }] : [])
+        ],
+        status: 'pending',
+        ...person(request.by),
+        note: ''
+      }]
+      if (request.decision) {
+        events.push({
+          date: request.decision.date,
+          time: request.decision.time,
+          order: 1,
+          action: 'Claim withdrawal ' + request.status,
+          details: [],
+          status: request.status,
+          ...person(request.decision.by),
+          note: ''
+        })
+      }
+      return events
+    }
     const field = fieldById[request.fieldId]
     const replaced = requests.find(item => item.supersededBy === request.id)
     const events = []
@@ -1051,15 +1088,18 @@ router.use(v1Path, (req, res, next) => {
       time: request.time,
       order: 1,
       action: field.label + ' change requested',
+      // The answers to the change page's questions, with the questions
+      // as they are asked, as the live history shows a withdrawal
       details: [
-        { key: 'Previous value', value: show(field, request.from) },
-        { key: 'Proposed value', value: show(field, request.to) },
+        { key: 'Current ' + field.name, value: show(field, request.from) },
+        { key: 'New ' + field.name, value: show(field, request.to) },
         ...(changeDiscovered[request.discovered] ? [{ key: 'How the issue was discovered', value: changeDiscovered[request.discovered].text }] : []),
+        ...(request.note ? [{ key: 'Enter details on why this change is needed', value: request.note }] : []),
         ...(replaced ? [{ key: 'Replaces', value: 'the request by ' + person(replaced.by).name + ' on ' + liveDate(replaced.date) }] : [])
       ],
       status: 'pending',
       ...person(request.by),
-      note: request.note
+      note: ''
     })
     if (request.decision) {
       events.push({
@@ -1067,10 +1107,13 @@ router.use(v1Path, (req, res, next) => {
         time: request.decision.time,
         order: 1,
         action: field.label + ' change ' + request.status,
-        details: [{ key: 'Value', value: show(field, request.status === 'approved' ? request.to : request.from) }],
+        details: [
+          { key: field.label, value: show(field, request.status === 'approved' ? request.to : request.from) },
+          ...(request.decision.note ? [{ key: 'Note', value: request.decision.note }] : [])
+        ],
         status: request.status,
         ...person(request.decision.by),
-        note: request.decision.note
+        note: ''
       })
     }
     return events
@@ -1080,8 +1123,10 @@ router.use(v1Path, (req, res, next) => {
     ...requestEvents
   ].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.order - b.order)
 
-  res.locals.v1Claim = { ...v1ClaimData, fields, history }
+  res.locals.v1Claim = { ...v1ClaimData, status, fields, history, pendingWithdrawal }
   res.locals.v1Requests = requests
+  // The claim's fields by id, for example v1FieldById.testResult
+  res.locals.v1FieldById = fieldById
   res.locals.v1UserKey = userKey
   res.locals.v1IsTeamLead = v1Role(userKey) === 'Team lead'
   res.locals.v1Users = v1Users.map(key => ({ key, name: personas[key].fullName, role: v1Role(key) }))
@@ -1107,7 +1152,7 @@ router.post(v1Path + '/prototype-options', (req, res) => {
 })
 
 router.get(v1Path + '/reset', (req, res) => {
-  for (const key of ['v1Requests', 'v1ClaimBanner', 'v1Value', 'v1Value-day', 'v1Value-month', 'v1Value-year', 'v1Discovered', 'v1Note', 'v1Decision', 'v1ApproveNote', 'v1RejectNote']) {
+  for (const key of ['v1Requests', 'v1ClaimBanner', 'v1Value', 'v1Value-day', 'v1Value-month', 'v1Value-year', 'v1Discovered', 'v1Note', 'v1Decision', 'v1ApproveNote', 'v1RejectNote', 'v1WithdrawReason']) {
     delete req.session.data[key]
   }
   res.redirect(v1Path + '/')
@@ -1220,6 +1265,47 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
   res.redirect(v1Path + '/claim-details')
 })
 
+// Withdrawing the claim: "Are you sure you want to withdraw this claim?",
+// with the reason. Like a change, it is a request a team lead approves
+// or rejects. Only one withdrawal can wait at a time.
+function renderV1Withdraw (res, extra = {}) {
+  res.locals.design = designs.find(design => design.url === v1Path + '/withdraw')
+  res.render('prototypes/back-office/v1-optimisation/withdraw', extra)
+}
+
+router.get(v1Path + '/withdraw', (req, res) => {
+  if (res.locals.v1Claim.pendingWithdrawal || res.locals.v1Claim.status === 'Withdrawn') {
+    return res.redirect(v1Path + '/claim-details')
+  }
+  renderV1Withdraw(res)
+})
+
+router.post(v1Path + '/withdraw', (req, res) => {
+  if (res.locals.v1Claim.pendingWithdrawal || res.locals.v1Claim.status === 'Withdrawn') {
+    return res.redirect(v1Path + '/claim-details')
+  }
+  const reason = formAnswer(req, 'v1WithdrawReason')
+  if (!reason) {
+    return renderV1Withdraw(res, { errors: { v1WithdrawReason: 'Enter the reason for withdrawal' }, values: req.body })
+  }
+  const data = req.session.data
+  data.v1Requests = [
+    ...v1RequestsOf(data),
+    {
+      id: 'request-' + Date.now(),
+      type: 'withdrawal',
+      reason,
+      by: res.locals.v1UserKey,
+      date: todayInLondon(),
+      time: v1TimeNow(),
+      status: 'pending'
+    }
+  ]
+  data.v1ClaimBanner = { action: 'withdrawalRequested' }
+  delete data.v1WithdrawReason
+  res.redirect(v1Path + '/claim-details')
+})
+
 // Reviewing a change request: a team lead approves or rejects it, as on
 // the live withdrawal review page, with no note. Anyone can open a
 // request. Case officers, the team lead who asked for it, and requests
@@ -1252,6 +1338,16 @@ router.get(v1Path + '/review', (req, res) => {
   res.redirect(v1Path + '/review/' + encodeURIComponent(request.id))
 })
 
+// review/withdrawal shows the latest withdrawal, until the change log is
+// built. With none, it goes back to the claim.
+router.get(v1Path + '/review/withdrawal', (req, res) => {
+  const withdrawals = res.locals.v1Requests.filter(item => item.type === 'withdrawal')
+  if (!withdrawals.length) {
+    return res.redirect(v1Path + '/claim-details')
+  }
+  res.redirect(v1Path + '/review/' + encodeURIComponent(withdrawals[withdrawals.length - 1].id))
+})
+
 router.get(v1Path + '/review/:id', (req, res, next) => {
   const found = findV1Request(res, req.params.id)
   if (!found) {
@@ -1281,7 +1377,7 @@ router.post(v1Path + '/review/:id', (req, res, next) => {
   data.v1Requests = v1RequestsOf(data).map(item => item.id === found.request.id
     ? { ...item, status: decision, decision: { by: userKey, date: todayInLondon(), time: v1TimeNow(), note: '' } }
     : item)
-  data.v1ClaimBanner = { action: decision, name: found.field.name, by: personas[found.request.by].fullName }
+  data.v1ClaimBanner = { action: decision, withdrawal: found.request.type === 'withdrawal', name: found.field ? found.field.name : '', by: personas[found.request.by].fullName }
   delete data.v1Decision
   res.redirect(v1Path + '/claim-details')
 })

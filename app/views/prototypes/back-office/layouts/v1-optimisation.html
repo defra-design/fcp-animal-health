@@ -5,23 +5,29 @@
   ==============================================
 
   Every page in app/views/prototypes/back-office/v1-optimisation/ (except
-  the index) extends this. It matches the live back office as it is today:
-  the service name "Administration of the health and welfare of your
-  livestock", then Home, the signed-in user, Support and Sign out as
-  links in the service navigation, and a beta banner.
+  the index) extends this. The header matches the RPA's screenshot of the
+  back office (8 December 2026): the live service name "Administration of
+  the health and welfare of your livestock", then Claims, Agreements,
+  Flags and Change log, with the signed-in user's name and Sign out on the
+  right. (One screenshot said "Improve animal heath and welfare admin",
+  but the RPA's other designs use the live name.) There is a beta banner
+  under it, as in the live service.
 
   The signed-in user is the persona whose key is in session data
   (v1User), set in Prototype options (below). The default is the case
   officer persona (Sanjay Mehta), from
-  app/views/prototypes/back-office/data/personas.js. Their name in the
-  navigation goes nowhere, like Home and Support.
+  app/views/prototypes/back-office/data/personas.js.
+
+  On each page, set navActive to underline its section in the
+  navigation, for example "claims".
 
   On each page, optionally set backLinkHref to show a back link under the
   beta banner.
 
   Prototype options
   -----------------
-  A "Prototype options" button at the top right of the blue GOV.UK header
+  A button at the top right of the blue GOV.UK header, showing who is
+  signed in (photo, first name and role, for example "Mei (Team lead)"),
   opens a panel for trying the designs: who you are signed in as (each
   persona with their photo, name and role) and a widescreen checkbox.
   Apply saves them and reloads the same page. It is a prototype tool, not
@@ -42,6 +48,8 @@
 #}
 
 {% set projectPath = "/prototypes/back-office/v1-optimisation" %}
+{# The browser tab title ends with the service name, as in the header #}
+{% set serviceName = "Administration of the health and welfare of your livestock" %}
 {% set signedInUser = personas[v1UserKey] or personas.caseOfficer %}
 
 {# Prototype options (temporary prototype tool) #}
@@ -49,84 +57,32 @@
 {% if widescreen %}
   {% set bodyClasses = ((bodyClasses + " ") if bodyClasses else "") + "app-widescreen" %}
 {% endif %}
-{% set prototypeOptionsButtonHtml %}
-  <button type="button" class="app-prototype-options-button" popovertarget="app-prototype-options">
-    <img class="app-prototype-options-button__avatar" src="/public/images/back-office-personas/{{ signedInUser.image }}.jpg" alt="">
-    Prototype options
-  </button>
-{% endset %}
+{% set prototypeOptionsButtonHtml %}{% include "prototypes/back-office/includes/v1-prototype-options-button.html" %}{% endset %}
 
 {# The GOV.UK logo links to the project index #}
 {% block govukHeader %}
   {% set headerHtml %}{{ govukHeader({ homepageUrl: projectPath + "/", classes: "app-header-tool" }) }}{% endset %}
   {{ headerHtml | replace('<div class="govuk-header__logo">', prototypeOptionsButtonHtml + '<div class="govuk-header__logo">') | safe }}
 
-  {% set personaItems = [] %}
-  {% for user in v1Users %}
-    {% set personaLabelHtml %}
-      <span class="app-persona-option">
-        <img class="app-persona-option__avatar" src="/public/images/back-office-personas/{{ personas[user.key].image }}.jpg" alt="">
-        <span class="app-persona-option__text">
-          <span class="app-persona-option__name">{{ user.name }}</span>
-          <span class="app-persona-option__role">{{ user.role }}</span>
-        </span>
-      </span>
-    {% endset %}
-    {% set personaItems = (personaItems.push({ value: user.key, html: personaLabelHtml, checked: user.key == v1UserKey }), personaItems) %}
-  {% endfor %}
-
-  <div id="app-prototype-options" class="app-prototype-options" popover role="dialog" aria-labelledby="app-prototype-options-title">
-    <div class="app-prototype-options__header">
-      <div>
-        <h2 class="app-prototype-options__title" id="app-prototype-options-title">Prototype options</h2>
-        <p class="app-prototype-options__subtitle">For trying the designs. Not part of them.</p>
-      </div>
-      <button type="button" class="app-prototype-options__close" popovertarget="app-prototype-options" popovertargetaction="hide">
-        Close<span class="govuk-visually-hidden"> prototype options</span>
-      </button>
-    </div>
-    <form class="app-prototype-options__body" method="post" action="{{ projectPath }}/prototype-options" novalidate>
-      <input type="hidden" name="returnTo" value="{{ currentPath }}">
-      {{ govukRadios({
-        name: "v1User",
-        idPrefix: "app-prototype-options-user",
-        classes: "app-persona-radios",
-        fieldset: {
-          legend: { text: "Signed in as", classes: "govuk-fieldset__legend--s" }
-        },
-        hint: { text: "Case officers ask for changes. A team lead approves or rejects them, but not their own." },
-        items: personaItems
-      }) }}
-      {{ govukCheckboxes({
-        name: "widescreen",
-        idPrefix: "app-prototype-options-widescreen",
-        classes: "govuk-checkboxes--small",
-        fieldset: {
-          legend: { text: "Display", classes: "govuk-fieldset__legend--s" }
-        },
-        items: [
-          { value: "on", text: "Widescreen", hint: { text: "Stretch pages to the width of the screen" }, checked: widescreen }
-        ]
-      }) }}
-      <div class="govuk-button-group govuk-!-margin-bottom-0">
-        {{ govukButton({ text: "Apply", classes: "govuk-!-margin-bottom-0" }) }}
-        <a class="govuk-link" href="{{ projectPath }}/reset">Reset prototype data</a>
-      </div>
-    </form>
-  </div>
+  {% include "prototypes/back-office/includes/v1-prototype-options.html" %}
 {% endblock %}
 
-{# As in the live service, the user's name, Support and Sign out are
-   navigation links, next to Home #}
+{# Claims, Agreements, Flags and Change log, with the signed-in user's
+   name and Sign out on the right. Pages set navActive ("claims",
+   "agreements", "flags" or "changeLog") to underline their section.
+   Only the change log is built: the other links go nowhere. #}
 {% block govukServiceNavigation %}
   {{ govukServiceNavigation({
     serviceName: "Administration of the health and welfare of your livestock",
     navigation: [
-      { href: "#", text: "Home" },
-      { href: "#", text: signedInUser.fullName },
-      { href: "#", text: "Support" },
-      { href: "#", text: "Sign out" }
-    ]
+      { href: "#", text: "Claims", active: navActive == "claims" },
+      { href: "#", text: "Agreements", active: navActive == "agreements" },
+      { href: "#", text: "Flags", active: navActive == "flags" },
+      { href: projectPath + "/change-log", text: "Change log", active: navActive == "changeLog" }
+    ],
+    slots: {
+      end: '<p class="govuk-body govuk-!-margin-0"><a class="govuk-link" href="#">' + signedInUser.fullName + '</a><a class="govuk-link govuk-!-margin-left-4" href="#">Sign out</a></p>'
+    }
   }) }}
 {% endblock %}
 

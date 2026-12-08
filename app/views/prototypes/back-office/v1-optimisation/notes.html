@@ -47,6 +47,11 @@
       <h2 class="govuk-heading-l">Decisions</h2>
       <p class="govuk-body">Agreed by Steve Molesworth on 26 November 2026, unless it says otherwise.</p>
 
+      <h3 class="govuk-heading-m">Header</h3>
+      <ol class="govuk-list govuk-list--number">
+        <li><strong>The header matches the RPA’s designs</strong> (8 December 2026): the live service name, “Administration of the health and welfare of your livestock”, then Claims, Agreements, Flags and Change log, with the signed-in user’s name and Sign out on the right. It replaces the live QA site’s Home, the user’s name, Support and Sign out. One screenshot (the change log) said “Improve animal heath and welfare admin”, but the RPA’s other designs use the live name. The Claims, Agreements and Flags pages are not designed yet.</li>
+      </ol>
+
       <h3 class="govuk-heading-m">Changing a claim detail</h3>
       <ul class="govuk-list">
         <li><a class="govuk-link" href="{{ projectPath }}/change/date-of-visit">Design<span class="govuk-visually-hidden">: update a claim detail</span></a></li>
@@ -63,6 +68,17 @@
         <li><strong>A new value the same as the current one is an error</strong>: “Enter a different vet’s name, or select Cancel”.</li>
       </ol>
 
+      <h3 class="govuk-heading-m">Change log</h3>
+      <ul class="govuk-list">
+        <li><a class="govuk-link" href="{{ projectPath }}/change-log">Design<span class="govuk-visually-hidden">: change log</span></a></li>
+      </ul>
+      <ol class="govuk-list govuk-list--number">
+        <li><strong>The change log follows the RPA’s old design</strong> (8 December 2026): “Filter by”, starting on “Pending changes”, then a table of agreement number, claim number and type (for example “Review”), the change (for example “Date of visit changed” or “Claim withdrawn”), change date, status and a “View change” link to the review page. Newest first, and the change date can be sorted.</li>
+        <li><strong>Each request has its own row and status</strong>: Pending, Approved, Rejected or Superseded. The filter can show any of these, or all changes.</li>
+        <li><strong>The filter has an “Apply filter” button.</strong> In the design, the list changes as soon as you pick an option. GOV.UK advises against that, as it can surprise screen reader and keyboard users.</li>
+        <li><strong>No pagination</strong>, as the example has only one page, and GOV.UK pagination is not shown for a single page.</li>
+      </ol>
+
       <h3 class="govuk-heading-m">Approval</h3>
       <ul class="govuk-list">
         <li><a class="govuk-link" href="{{ projectPath }}/review">Design<span class="govuk-visually-hidden">: review a withdrawal</span></a></li>
@@ -72,8 +88,18 @@
         <li><strong>Team leads cannot approve their own changes.</strong> Another team lead must. A team lead who opens their own request sees the change, without the approve or reject question. This keeps a second person checking every change, as government guidance on internal controls expects where money is at risk (for example Managing Public Money, and the Government Functional Standard for counter fraud): the test result and date of visit can decide whether a claim is paid. We tried letting team leads approve their own changes, and decided against it the same day.</li>
         <li><strong>Until it is approved, the claim shows the current value, the proposed value and a “Pending approval” tag</strong>, for example “Current: 25/11/2026”, “Proposed: 14/10/2026”. The current value is the approved one, so the claim never shows an unapproved value as if it were real. The tag says “Pending approval” rather than “Change pending approval”, as GOV.UK Frontend caps tags at 160px wide and the longer text broke onto 2 lines. It matches the history’s status.</li>
         <li><strong>A new change replaces one that is waiting for approval</strong>, whoever asked for it. The earlier request is “superseded”. Before sending, the update page warns who asked for what, and when, and that the new change replaces it.</li>
-        <li><strong>The review page is the live withdrawal review page</strong>, rather than the 2.0 review page (changed 7 December 2026, from the RPA’s screenshots). The heading is “Claim REPI-H224-5SUN”, with no caption. The live page says “Claim REPI-6844-3029 withdrawn”, but we dropped “withdrawn”, as the claim is not withdrawn until a team lead approves it. The rows are the live ones: claim number, date of withdrawal, reason for withdrawal, how the issue was discovered, and details on why the claim should be withdrawn. Then “Approve or reject the change?”, with Approve and Reject, and “Save and continue”. There is no note when approving or rejecting, so the history shows the decision but not why. The prototype has no withdrawal journey, so the page shows a withdrawal whichever pending change it is opened from, with an example reason. Approving or rejecting decides that change. Until 7 December 2026 the page showed the change itself, with a caption, the current and proposed values, who asked and the status, an optional note when approving, and a required reason when rejecting, as in 2.0.</li>
-        <li><strong>Anyone can open a change waiting for approval</strong>, from a link on the claim, next to Change. A team lead who did not ask for it sees Review, and the page with the approve or reject question. Case officers, and the team lead who asked for it, see View, and the page without the question.</li>
+        <li><strong>Changes and withdrawals have their own review pages</strong>, from the RPA’s designs (8 December 2026). A change: “Change date of visit for claim REPI-H224-5SUN”, then the original and updated values, how the issue was discovered and the reasons for change. The reference design has only “Reasons for change”, but the change page also asks how the issue was discovered, so that is shown too. A withdrawal: the live withdrawal review page, “Claim REPI-H224-5SUN” (we dropped the live “withdrawn”, as it is not withdrawn until approved), with the claim number, date of withdrawal and reason. Both end with “Approve or reject the change?”, with Approve and Reject, and “Save and continue”. There is no note when approving or rejecting, so the history shows the decision but not why. From 7 December 2026 until the withdraw page was added, every change showed as a withdrawal. Before that, the page followed 2.0, with a caption, who asked and the status, an optional note when approving, and a required reason when rejecting.</li>
+        <li><strong>The claim only has Change links</strong>, for everyone, case officers and team leads (8 December 2026). 1.0 has no Review link: team leads find changes waiting for approval from the change log. A team lead who did not ask for a change sees the review page with the approve or reject question. Case officers, and the team lead who asked for it, see it without the question. Until 8 December 2026, team leads had a Review link next to Change, and everyone else a View link.</li>
+      </ol>
+
+      <h3 class="govuk-heading-m">Next steps and withdrawing a claim</h3>
+      <ul class="govuk-list">
+        <li><a class="govuk-link" href="{{ projectPath }}/withdraw">Design<span class="govuk-visually-hidden">: withdraw a claim</span></a></li>
+      </ul>
+      <ol class="govuk-list govuk-list--number">
+        <li><strong>Under the claim details, a claim on hold says what to do next</strong>, as in the RPA’s design (8 December 2026): “If you recommend this claim for a full verification check, move it to ‘in check’. If no further checks are required, you do not need to do anything. The claim will automatically move to ‘ready to pay’.”, then “Move claim to ‘in check’”, which is not built yet. The example claim is on hold to show this. The QA claim was in check, and a claim in check still shows Recommend to pay and Recommend to reject.</li>
+        <li><strong>“Withdraw claim” is a red (warning) button</strong> under a line, at the bottom of the claim details, as in the design. It opens “Are you sure you want to withdraw this claim?”, with the claim number, the warning “Once this withdrawal is approved, this action cannot be undone.”, the reason, and Withdraw (red) and Cancel. The design’s “Once this withdrawn is approved” and “Reasons for withdrawn” read as typos, so the page says “withdrawal”, and “Reason for withdrawal”, as on the review page.</li>
+        <li><strong>A withdrawal needs a team lead’s approval</strong>, like a change, and a team lead cannot approve their own. While it waits, the claim says who asked and when, in place of the button. Approving it makes the claim’s status Withdrawn. It shows in the history as “Claim withdrawal requested”, with the reason, and “Claim withdrawal approved” or “rejected”.</li>
       </ol>
 
       <h3 class="govuk-heading-m">History</h3>
@@ -81,12 +107,12 @@
         <li><a class="govuk-link" href="{{ projectPath }}/claim-details#history">Design<span class="govuk-visually-hidden">: claim history</span></a></li>
       </ul>
       <ol class="govuk-list govuk-list--number">
-        <li><strong>Each request is a row</strong>, with the previous and proposed values and the note. A request that replaced another says which.</li>
+        <li><strong>The history has the live 4 columns: Date, Time, Action and User</strong>, as in the RPA’s screenshot of a withdrawal (8 December 2026). The User column is the person’s name only.</li>
+        <li><strong>Each request is a row.</strong> The action, for example “Test result change requested”, then each question on the change page in bold with its answer: the current and new values, “How the issue was discovered” and “Enter details on why this change is needed”. The screenshot shows a withdrawal the same way. A request that replaced another says which.</li>
         <li><strong>A request being superseded is a row of its own</strong>, saying whose request replaced it.</li>
-        <li><strong>Each decision is a row of its own</strong>, with the team lead and their note, so the history shows when it was decided as well as when it was asked for.</li>
-        <li><strong>The live Action column is called Event</strong>, and there is <strong>a Status column</strong>: the request’s status at that point in time, so the history reads as a log. A request row is always Pending approval. The team lead’s decision row is Approved or Rejected. When a new request replaces one still waiting, a “change superseded” row, with the status Superseded, comes just before the new request. To see what is waiting now, look at the Claim tab.</li>
-        <li><strong>The User column gives the person’s role</strong>, for example “Helen Marsh, case officer”, with the role in lower case as GOV.UK style advises mid-sentence.</li>
+        <li><strong>Each decision is a row of its own</strong>, for example “Test result change approved”, with the value the claim now has and the team lead’s name, so the history shows when it was decided as well as when it was asked for.</li>
         <li>The history stays <strong>oldest first</strong>, as in the live service.</li>
+        <li>Until 8 December 2026 the action column was called Event, and there were Status and Note columns, and the user’s role. Those are gone, to match the live history.</li>
       </ol>
 
       <h3 class="govuk-heading-m">Back office 2.0</h3>
@@ -99,14 +125,15 @@
         <li><strong>Telling people about superseded requests.</strong> Should the person whose request was replaced get an email, like the 2.0 “request rejected” email?</li>
         <li><strong>What happens when the test result changes.</strong> A changed result can change whether the claim is paid. Should approving it change the claim’s status, or tell the case officer to recheck the claim?</li>
         <li><strong>Date rules.</strong> For example, can the date of visit be after the claim date? The QA claim has a date of visit (25 November 2026) after its claim date (14 October 2026). The prototype does not check dates.</li>
-        <li><strong>Changing the status.</strong> The Status Change link is not designed yet.</li>
+        <li><strong>What the withdraw page asks.</strong> The withdraw design asks only for the reason, as free text. The live withdrawal review page also shows how the issue was discovered and details on why the claim should be withdrawn, and the change page asks both. Should the withdraw page ask them too, and should the reason be a list of options, like the live “Data from a different claim was entered”?</li>
+        <li><strong>Changing the status.</strong> The status has no Change link (removed 8 December 2026). How should back office users change a claim’s status in 1.0?</li>
         <li><strong>A reason for rejecting.</strong> The live review page has no note, so the person who asked for a change cannot see why it was rejected. Should rejecting need a reason, as in the 2.0 designs?</li>
       </ol>
 
       <h2 class="govuk-heading-l">Prototype tools</h2>
       <p class="govuk-body">These are for trying the designs, not part of them:</p>
       <ul class="govuk-list govuk-list--bullet">
-        <li><strong>Prototype options</strong>, at the top right of the blue header on every 1.0 page, opens a panel to sign in as a case officer (Sanjay Mehta, Helen Marsh or Leila Haddad) or the team lead (Mei Chen), and to turn widescreen on, which stretches pages to the width of the screen. Apply reloads the same page. Adding ?v1User=teamLead (or caseOfficer, helenMarsh, leilaHaddad) to any page’s address switches too.</li>
+        <li><strong>Prototype options</strong>: the button at the top right of the blue header on every 1.0 page and the project index shows who is signed in, with their photo, first name and role, for example “Mei (Team lead)”. It opens a panel to sign in as a case officer (Sanjay Mehta, Helen Marsh or Leila Haddad) or the team lead (Mei Chen), and to turn widescreen on, which stretches pages to the width of the screen. Apply reloads the same page. Adding ?v1User=teamLead (or caseOfficer, helenMarsh, leilaHaddad) to any page’s address switches too.</li>
         <li>The claim starts with 3 requests: one approved, one rejected and one waiting for approval. <a class="govuk-link" href="{{ projectPath }}/reset">Reset prototype data</a> puts it back.</li>
       </ul>
     </div>

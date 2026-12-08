@@ -39,7 +39,8 @@
 // team lead decision.
 //
 // Requests are changes to the claim that back office users asked for, for
-// a team lead to approve. discovered says how the issue was discovered:
+// a team lead to approve. A withdrawal of the whole claim is a request
+// with type 'withdrawal' and a reason, and no fieldId, from, to or note. discovered says how the issue was discovered:
 // 'customer' (customer contacted the RPA) or 'evidence' (evidence did not
 // match the customer's data), as in routes.js changeDiscovered. They use the 2.0 personas (data/personas.js):
 // case officers Helen Marsh and Leila Haddad, and team lead Mei Chen. Each
@@ -51,14 +52,11 @@
 
 module.exports = {
   number: 'REPI-H224-5SUN',
-  status: 'In check',
+  // On hold, as in the RPA's claim page design (8 December 2026), so the
+  // page shows "Move claim to ‘in check’". The QA claim was In check.
+  status: 'On hold',
   flagged: true,
   businessName: 'R HAZELL',
-
-  // Example reason for withdrawal, for the review page, which shows the
-  // live withdrawal review whichever request it is opened from
-  // (v1-optimisation/review.html)
-  withdrawalReason: 'Data from a different claim was entered',
 
   agreement: {
     number: 'IAHW-QVK6-8TDM',
@@ -77,7 +75,7 @@ module.exports = {
   },
 
   fields: [
-    { id: 'status', label: 'Status', type: 'status', value: 'In check', change: true },
+    { id: 'status', label: 'Status', type: 'status', value: 'On hold' },
     { id: 'claimDate', label: 'Claim date', type: 'date', value: '2026-10-14' },
     { id: 'businessName', label: 'Business name', value: 'R HAZELL' },
     { id: 'livestock', label: 'Livestock', value: 'Pigs' },
@@ -98,7 +96,7 @@ module.exports = {
   ],
 
   history: [
-    { date: '2026-10-14', time: '15:24:06', action: 'Moved to ‘In Check’', user: 'admin', note: '' }
+    { date: '2026-10-14', time: '15:24:06', action: 'Moved to ‘On hold’', user: 'admin', note: '' }
   ],
 
   requests: [
@@ -126,7 +124,7 @@ module.exports = {
       discovered: 'evidence',
       note: 'Adding the vet’s surname.',
       status: 'rejected',
-      decision: { by: 'teamLead', date: '2026-10-28', time: '16:45:40', note: 'The vet summary only gives Amelia. Check the RCVS register before changing it.' }
+      decision: { by: 'teamLead', date: '2026-10-28', time: '16:45:40', note: '' }
     },
     {
       id: 'request-3',

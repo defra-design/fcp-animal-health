@@ -6,7 +6,7 @@
 
   The claim details page as it is in the live service today (QA site, 26
   November 2026): the claim number and status, the agreement details,
-  then the claim and its history in tabs, and the recommend buttons.
+  then the claim and its history in tabs.
 
   The claim is in app/views/prototypes/back-office/data/v1-optimisation.js,
   available as v1Claim.
@@ -22,32 +22,55 @@
     the current (approved) value, the proposed value and a "Pending
     approval" tag, the same as the history. (Not "Change pending
     approval": GOV.UK Frontend caps tags at 160px wide, so it wrapped
-    onto 2 lines.) A team lead who did not ask for the change sees a
-    Review link. Everyone else sees View
-  - the history has a row for each change request, with the previous and
-    proposed values, its status and the note, and a row for each team
-    lead decision. The live Action column is called Event, and there is a
-    Status column: the status at that point in time (a request is pending
-    approval, its decision is approved or rejected, and a request replaced
-    by a newer one gets a superseded row). The User column gives the person's role, for example
-    "Helen Marsh, case officer"
-  - links to pages not built yet (the agreement, the Status Change link
-    and the recommend buttons) go nowhere ("#")
+    onto 2 lines.) Everyone, case officers and team leads, sees only
+    Change links: team leads find changes to review from the change log
+  - the history has the live 4 columns, Date, Time, Action and User, as in
+    the RPA's screenshot of a withdrawal (8 December 2026). Each change
+    request is a row: the action, then each question on the change page
+    in bold with its answer. Each team lead decision, and a request
+    replaced by a newer one, is a row of its own. The User column is the
+    person's name only
+  - the status has no Change link (Steve, 8 December 2026)
+  - under the claim details, as in the RPA's design (8 December 2026):
+    for a claim on hold, what to do next and "Move claim to ‘in check’",
+    then "Withdraw claim" (v1-optimisation/withdraw.html). A withdrawal
+    is a request a team lead approves, like a change. While one is
+    waiting, the button is replaced by who asked and when. An approved
+    withdrawal makes the status Withdrawn. The example claim is on hold,
+    as in the design. (The QA claim was in check, with Recommend to pay
+    and Recommend to reject, which still show for a claim in check.)
+  - links to pages not built yet (the agreement, "Move claim to ‘in
+    check’" and the recommend buttons) go nowhere ("#")
 
   Built only with GOV.UK Frontend macros and classes.
 #}
 
 {% set pageName = "Claim " + v1Claim.number %}
+{% set navActive = "claims" %}
 {% set backLinkHref = "/prototypes/back-office/v1-optimisation/" %}
 
 {% block content %}
   {% set claim = v1Claim %}
   {% set agreement = claim.agreement %}
+  {% set statusTagClasses = {
+    "On hold": "govuk-tag--pink",
+    "In check": "govuk-tag--orange",
+    "Withdrawn": "govuk-tag--grey"
+  } %}
 
   {# After a request or a decision, once only #}
   {% if v1ClaimBanner %}
     {% set bannerHtml %}
-      {% if v1ClaimBanner.action == "requested" %}
+      {% if v1ClaimBanner.action == "withdrawalRequested" %}
+        <h3 class="govuk-notification-banner__heading">Withdrawal sent for approval</h3>
+        <p class="govuk-body">A team lead needs to approve it before the claim is withdrawn.</p>
+      {% elif v1ClaimBanner.withdrawal and v1ClaimBanner.action == "approved" %}
+        <h3 class="govuk-notification-banner__heading">You approved the withdrawal</h3>
+        <p class="govuk-body">The claim is withdrawn, and {{ v1ClaimBanner.by }} can see your decision in the history.</p>
+      {% elif v1ClaimBanner.withdrawal %}
+        <h3 class="govuk-notification-banner__heading">You rejected the withdrawal</h3>
+        <p class="govuk-body">The claim has not been withdrawn, and {{ v1ClaimBanner.by }} can see your decision in the history.</p>
+      {% elif v1ClaimBanner.action == "requested" %}
         <h3 class="govuk-notification-banner__heading">Change to the {{ v1ClaimBanner.name }} sent for approval</h3>
         <p class="govuk-body">A team lead needs to approve it before the claim changes.{% if v1ClaimBanner.replaced %} It replaces the change that was waiting for approval.{% endif %}</p>
       {% elif v1ClaimBanner.action == "approved" %}
@@ -74,7 +97,7 @@
       </h1>
     </div>
     <div class="govuk-grid-column-one-quarter govuk-!-text-align-right">
-      {{ govukTag({ text: claim.status, classes: "govuk-tag--orange" }) }}
+      {{ govukTag({ text: claim.status, classes: statusTagClasses[claim.status] }) }}
     </div>
   </div>
 
@@ -129,7 +152,7 @@
     {% elif field.type == "date" %}
       {% set value = { text: field.value | liveDate } %}
     {% elif field.type == "status" %}
-      {% set value = { html: govukTag({ text: field.value, classes: "govuk-tag--orange" }) } %}
+      {% set value = { html: govukTag({ text: field.value, classes: statusTagClasses[field.value] }) } %}
     {% elif field.type == "list" %}
       {% set listHtml %}
         <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
@@ -141,12 +164,8 @@
       {% set value = { text: field.value } %}
     {% endif %}
     {% set actionItems = [] %}
-    {# Anyone can open a change waiting for approval. Only a team lead who
-       did not ask for it can approve or reject it, so they see Review and
-       everyone else sees View. #}
-    {% if field.pending %}
-      {% set actionItems = (actionItems.push({ href: claimPath + "/review/" + field.pending.id, text: "Review" if (v1IsTeamLead and field.pending.by != v1UserKey) else "View", visuallyHiddenText: "change to " + field.name }), actionItems) %}
-    {% endif %}
+    {# Only Change links, for everyone: 1.0 has no Review link for team
+       leads. They find changes waiting for approval from the change log. #}
     {% if field.change or field.page %}
       {% set actionItems = (actionItems.push({ href: (claimPath + "/change/" + field.page) if field.page else "#", text: "Change", visuallyHiddenText: field.name or (field.label | lower) }), actionItems) %}
     {% endif %}
@@ -160,30 +179,48 @@
   {% set claimPanelHtml %}
     <h2 class="govuk-heading-l">Claim details</h2>
     {{ govukSummaryList({ rows: claimRows }) }}
+
+    {# What to do next, under the claim details, as in the RPA's design
+       (8 December 2026). The buttons for pages not built yet go nowhere. #}
+    {% if claim.status == "On hold" %}
+      <p class="govuk-body">If you recommend this claim for a full verification check, move it to ‘in check’.</p>
+      <p class="govuk-body">If no further checks are required, you do not need to do anything. The claim will automatically move to ‘ready to pay’.</p>
+      {{ govukButton({ text: "Move claim to ‘in check’", href: "#" }) }}
+    {% elif claim.status == "In check" %}
+      <div class="govuk-button-group">
+        {{ govukButton({ text: "Recommend to pay", href: "#" }) }}
+        {{ govukButton({ text: "Recommend to reject", href: "#" }) }}
+      </div>
+    {% endif %}
+
+    {% if claim.status != "Withdrawn" %}
+      <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+      {% if claim.pendingWithdrawal %}
+        {{ govukInsetText({
+          text: personas[claim.pendingWithdrawal.by].fullName + " asked to withdraw this claim on " + (claim.pendingWithdrawal.date | liveDate) + ". A team lead needs to approve it.",
+          classes: "govuk-!-margin-bottom-0"
+        }) }}
+      {% else %}
+        {{ govukButton({ text: "Withdraw claim", href: claimPath + "/withdraw", classes: "govuk-button--warning govuk-!-margin-bottom-0" }) }}
+      {% endif %}
+    {% endif %}
   {% endset %}
 
   {# History tab #}
   {% set historyRows = [] %}
-  {% set statusTags = {
-    pending: { text: "Pending approval", classes: "govuk-tag--yellow" },
-    approved: { text: "Approved", classes: "govuk-tag--green" },
-    rejected: { text: "Rejected", classes: "govuk-tag--red" },
-    superseded: { text: "Superseded", classes: "govuk-tag--grey" }
-  } %}
   {% for event in claim.history %}
     {% set actionHtml %}
       {{ event.action }}
       {% for detail in event.details %}
         <br><strong>{{ detail.key }}:</strong> {{ detail.value }}
       {% endfor %}
+      {% if event.note %}<br><strong>Note:</strong> {{ event.note }}{% endif %}
     {% endset %}
     {% set historyRows = (historyRows.push([
       { text: event.date | liveDate },
       { text: event.time },
       { html: actionHtml },
-      { html: govukTag(statusTags[event.status]) if event.status else "" },
-      { text: event.name + ((", " + (event.role | lower)) if event.role else "") },
-      { text: event.note }
+      { text: event.name }
     ]), historyRows) %}
   {% endfor %}
 
@@ -195,10 +232,8 @@
       head: [
         { text: "Date" },
         { text: "Time" },
-        { text: "Event" },
-        { text: "Status" },
-        { text: "User" },
-        { text: "Note" }
+        { text: "Action" },
+        { text: "User" }
       ],
       rows: historyRows
     }) }}
@@ -210,9 +245,4 @@
       { label: "History", id: "history", panel: { html: historyPanelHtml } }
     ]
   }) }}
-
-  <div class="govuk-button-group">
-    {{ govukButton({ text: "Recommend to pay", href: "#" }) }}
-    {{ govukButton({ text: "Recommend to reject", href: "#" }) }}
-  </div>
 {% endblock %}

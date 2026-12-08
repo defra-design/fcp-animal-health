@@ -1,0 +1,62 @@
+{% extends "prototypes/back-office/layouts/v1-optimisation.html" %}
+
+{#
+  Withdraw a claim
+  ================
+
+  From "Withdraw claim" on the claim. Matches the RPA's design (8 December
+  2026): "Are you sure you want to withdraw this claim?", the claim
+  number, a warning, the reason, then Withdraw and Cancel.
+
+  Differences from the design:
+  - the design's "Once this withdrawn is approved" and "Reasons for
+    withdrawn" read as typos, so this says "withdrawal", and "Reason for
+    withdrawal", as on the review page
+
+  Withdraw sends the withdrawal to a team lead for approval, like a change
+  to a claim detail (routes.js), and goes back to the claim. The reason is
+  required. Cancel and the back link go back to the claim.
+
+  Built only with GOV.UK Frontend macros and classes.
+#}
+
+{% set claimPath = "/prototypes/back-office/v1-optimisation/claim-details" %}
+{% set backLinkHref = claimPath %}
+{% set navActive = "claims" %}
+{% set pageName = ("Error: " if errors else "") + "Are you sure you want to withdraw this claim?" %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errors %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [{ text: errors.v1WithdrawReason, href: "#v1WithdrawReason" }]
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">Are you sure you want to withdraw this claim?</h1>
+
+      <p class="govuk-body"><strong>Claim number:</strong> {{ v1Claim.number }}</p>
+
+      {{ govukWarningText({
+        text: "Once this withdrawal is approved, this action cannot be undone."
+      }) }}
+
+      <form method="post" novalidate>
+        {{ govukInput({
+          label: { text: "Reason for withdrawal", classes: "govuk-label--m" },
+          id: "v1WithdrawReason",
+          name: "v1WithdrawReason",
+          value: values.v1WithdrawReason if values,
+          errorMessage: { text: errors.v1WithdrawReason } if errors and errors.v1WithdrawReason
+        }) }}
+
+        <div class="govuk-button-group">
+          {{ govukButton({ text: "Withdraw", classes: "govuk-button--warning" }) }}
+          {{ govukButton({ text: "Cancel", classes: "govuk-button--secondary", href: claimPath }) }}
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

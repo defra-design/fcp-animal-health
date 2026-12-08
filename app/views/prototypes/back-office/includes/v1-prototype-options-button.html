@@ -1,0 +1,17 @@
+{#
+  Prototype options button (Back office 1.0 optimisation)
+  =======================================================
+
+  A temporary prototype tool, not part of the design. Goes at the top
+  right of the blue GOV.UK header and opens the panel in
+  includes/v1-prototype-options.html. Shows the signed-in persona's photo,
+  first name and role, for example "Mei (Team lead)", so you can see who
+  you are (Steve, 8 December 2026). Screen readers also hear "Prototype
+  options". Used by layouts/v1-optimisation.html and the 1.0 project index.
+#}
+{% set optionsUser = personas[v1UserKey] or personas.caseOfficer %}
+{% set optionsRole = "Team lead" if optionsUser.type == "Back office team lead" else "Case officer" %}
+  <button type="button" class="app-prototype-options-button" popovertarget="app-prototype-options">
+    <img class="app-prototype-options-button__avatar" src="/public/images/back-office-personas/{{ optionsUser.image }}.jpg" alt="">
+    <span class="govuk-visually-hidden">Prototype options: signed in as </span>{{ optionsUser.firstName }} ({{ optionsRole }})
+  </button>

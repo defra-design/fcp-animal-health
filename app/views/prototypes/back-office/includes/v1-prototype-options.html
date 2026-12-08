@@ -1,0 +1,71 @@
+{#
+  Prototype options panel (Back office 1.0 optimisation)
+  ======================================================
+
+  A temporary prototype tool, not part of the design, opened by the button
+  in includes/v1-prototype-options-button.html: who you are signed in as
+  (each persona with their photo, name and role) and a widescreen
+  checkbox. Apply posts to v1-optimisation/prototype-options (routes.js),
+  which saves them and goes back to the same page.
+
+  Uses the browser's popover (the popover and popovertarget attributes),
+  so it needs no JavaScript. CSS: app-prototype-options in
+  app/assets/sass/_back-office.scss.
+
+  Put it outside the <header>, so the header's colours do not apply.
+  Used by layouts/v1-optimisation.html and the 1.0 project index.
+#}
+{% set widescreen = data.widescreen == "on" %}
+{% set personaItems = [] %}
+{% for user in v1Users %}
+  {% set personaLabelHtml %}
+    <span class="app-persona-option">
+      <img class="app-persona-option__avatar" src="/public/images/back-office-personas/{{ personas[user.key].image }}.jpg" alt="">
+      <span class="app-persona-option__text">
+        <span class="app-persona-option__name">{{ user.name }}</span>
+        <span class="app-persona-option__role">{{ user.role }}</span>
+      </span>
+    </span>
+  {% endset %}
+  {% set personaItems = (personaItems.push({ value: user.key, html: personaLabelHtml, checked: user.key == v1UserKey }), personaItems) %}
+{% endfor %}
+
+<div id="app-prototype-options" class="app-prototype-options" popover role="dialog" aria-labelledby="app-prototype-options-title">
+  <div class="app-prototype-options__header">
+    <div>
+      <h2 class="app-prototype-options__title" id="app-prototype-options-title">Prototype options</h2>
+      <p class="app-prototype-options__subtitle">For trying the designs. Not part of them.</p>
+    </div>
+    <button type="button" class="app-prototype-options__close" popovertarget="app-prototype-options" popovertargetaction="hide">
+      Close<span class="govuk-visually-hidden"> prototype options</span>
+    </button>
+  </div>
+  <form class="app-prototype-options__body" method="post" action="/prototypes/back-office/v1-optimisation/prototype-options" novalidate>
+    <input type="hidden" name="returnTo" value="{{ currentPath }}">
+    {{ govukRadios({
+      name: "v1User",
+      idPrefix: "app-prototype-options-user",
+      classes: "app-persona-radios",
+      fieldset: {
+        legend: { text: "Signed in as", classes: "govuk-fieldset__legend--s" }
+      },
+      hint: { text: "Case officers ask for changes. A team lead approves or rejects them, but not their own." },
+      items: personaItems
+    }) }}
+    {{ govukCheckboxes({
+      name: "widescreen",
+      idPrefix: "app-prototype-options-widescreen",
+      classes: "govuk-checkboxes--small",
+      fieldset: {
+        legend: { text: "Display", classes: "govuk-fieldset__legend--s" }
+      },
+      items: [
+        { value: "on", text: "Widescreen", hint: { text: "Stretch pages to the width of the screen" }, checked: widescreen }
+      ]
+    }) }}
+    <div class="govuk-button-group govuk-!-margin-bottom-0">
+      {{ govukButton({ text: "Apply", classes: "govuk-!-margin-bottom-0" }) }}
+      <a class="govuk-link" href="/prototypes/back-office/v1-optimisation/reset">Reset prototype data</a>
+    </div>
+  </form>
+</div>

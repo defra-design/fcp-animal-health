@@ -49,6 +49,7 @@
 {% set claimPath = "/prototypes/back-office/v1-optimisation/claim-details" %}
 {% set backLinkHref = claimPath %}
 {% set pageName = ("Error: " if errors else "") + "Update " + field.name %}
+{% set navActive = "claims" %}
 
 {% block content %}
   {% set currentValue = (field.value | liveDate) if field.type == "date" else field.value %}

@@ -1,0 +1,106 @@
+{% extends "prototypes/back-office/layouts/v1-optimisation.html" %}
+
+{#
+  Change log
+  ==========
+
+  Where team leads find changes and withdrawals to review: 1.0 has no
+  Review link on the claim. Matches the RPA's old design (8 December
+  2026): "Filter by" (Pending changes first), then a table of Agreement
+  number, Claim number and type, Change, Change date, Status and Details,
+  with a "View change" link to the review page.
+
+  Every request is a row with its own status: Pending, Approved, Rejected
+  or Superseded (replaced by a newer request for the same detail). The
+  example data has one claim, so every row is for it. Newest first.
+  Change date sorts with the MOJ sortable table (data-sort-value holds
+  the date and time).
+
+  Differences from the design:
+  - the filter has an "Apply filter" button. The design changes the list
+    as soon as you pick an option, which GOV.UK advises against: it
+    surprises screen reader and keyboard users
+  - no pagination, as there is only one page. GOV.UK pagination is not
+    shown for a single page
+  - the agreement link goes nowhere, as the agreement page is not built
+
+  The filter is v1ChangeLogFilter in session data (the Prototype Kit
+  saves the query string), so it is kept when you come back.
+
+  Built only with GOV.UK Frontend and MOJ Frontend macros and classes.
+#}
+
+{% set navActive = "changeLog" %}
+{% set pageName = "Change log" %}
+{% set projectPath = "/prototypes/back-office/v1-optimisation" %}
+
+{% block content %}
+  {% set filter = data.v1ChangeLogFilter or "pending" %}
+  {% set statusTags = {
+    pending: { text: "Pending", classes: "govuk-tag--yellow" },
+    approved: { text: "Approved", classes: "govuk-tag--green" },
+    rejected: { text: "Rejected", classes: "govuk-tag--red" },
+    superseded: { text: "Superseded", classes: "govuk-tag--grey" }
+  } %}
+  {# Short claim type, as in the design, from the type of visit #}
+  {% set claimType = "Follow-up" if "follow-up" in (v1FieldById.typeOfVisit.value | lower) else "Review" %}
+
+  {% set rows = [] %}
+  {% for request in v1Requests | reverse %}
+    {% if filter == "all" or request.status == filter %}
+      {% if request.type == "withdrawal" %}
+        {% set change = "Claim withdrawn" %}
+      {% else %}
+        {% set change = v1FieldById[request.fieldId].label + " changed" %}
+      {% endif %}
+      {% set claimHtml %}
+        <a class="govuk-link" href="{{ projectPath }}/claim-details">{{ v1Claim.number }}</a><br>{{ claimType }}
+      {% endset %}
+      {% set rows = (rows.push([
+        { html: '<a class="govuk-link" href="#">' + v1Claim.agreement.number + '</a>' },
+        { html: claimHtml },
+        { text: change },
+        { text: request.date | liveDate, attributes: { "data-sort-value": request.date + " " + request.time } },
+        { html: govukTag(statusTags[request.status]) },
+        { html: '<a class="govuk-link" href="' + projectPath + '/review/' + request.id + '">View change<span class="govuk-visually-hidden">: ' + change + ', ' + v1Claim.number + '</span></a>' }
+      ]), rows) %}
+    {% endif %}
+  {% endfor %}
+
+  <h1 class="govuk-heading-xl">Change log</h1>
+
+  <form method="get" action="{{ projectPath }}/change-log" novalidate>
+    {{ govukSelect({
+      id: "v1ChangeLogFilter",
+      name: "v1ChangeLogFilter",
+      label: { text: "Filter by" },
+      items: [
+        { value: "pending", text: "Pending changes", selected: filter == "pending" },
+        { value: "approved", text: "Approved changes", selected: filter == "approved" },
+        { value: "rejected", text: "Rejected changes", selected: filter == "rejected" },
+        { value: "superseded", text: "Superseded changes", selected: filter == "superseded" },
+        { value: "all", text: "All changes", selected: filter == "all" }
+      ]
+    }) }}
+    {{ govukButton({ text: "Apply filter", classes: "govuk-button--secondary" }) }}
+  </form>
+
+  {% if rows | length %}
+    {{ govukTable({
+      caption: "Change log",
+      captionClasses: "govuk-visually-hidden",
+      attributes: { "data-module": "moj-sortable-table" },
+      head: [
+        { text: "Agreement number" },
+        { text: "Claim number and type" },
+        { text: "Change" },
+        { text: "Change date", attributes: { "aria-sort": "descending" } },
+        { text: "Status" },
+        { text: "Details" }
+      ],
+      rows: rows
+    }) }}
+  {% else %}
+    <p class="govuk-body">There are no changes that match this filter.</p>
+  {% endif %}
+{% endblock %}

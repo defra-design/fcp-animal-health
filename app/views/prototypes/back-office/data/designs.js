@@ -232,6 +232,15 @@ module.exports = [
   },
   {
     type: 'Screen',
+    title: 'Change log',
+    description: 'Where team leads find changes and withdrawals to review: Filter by (Pending changes first), then each request with its agreement, claim number and type, the change, its date, its own status and a View change link. As in the RPA’s old design.',
+    version: '1.0',
+    lastUpdated: '2026-12-08',
+    project: 'Back office 1.0 optimisation',
+    url: '/prototypes/back-office/v1-optimisation/change-log'
+  },
+  {
+    type: 'Screen',
     title: 'Review a change',
     description: 'Where a team lead approves or rejects a change or a claim withdrawal request waiting for approval, from the change log or the Review link on the claim. Rejecting needs notes, approving does not. The decision shows in the change log and the claim history.',
     version: '1.3',
@@ -299,9 +308,9 @@ module.exports = [
   {
     type: 'Screen',
     title: 'Claim details',
-    description: 'The claim details page as in the live service today: agreement details at the top, then the claim and its history in tabs. Change links open a page of their own, and changes waiting for approval show the current and proposed values. The history shows each request and decision, with who and their role.',
-    version: '1.0',
-    lastUpdated: '2026-11-26',
+    description: 'The claim details page as in the live service today: agreement details at the top, then the claim and its history in tabs. Change links open a page of their own, and changes waiting for approval show the current and proposed values. The history has the live Date, Time, Action and User columns, with each question in bold and its answer. Only Change links, for everyone: team leads find changes to review from the change log. Under the claim details, “Move claim to ‘in check’” and “Withdraw claim”. The header has Claims, Agreements, Flags and Change log.',
+    version: '1.1',
+    lastUpdated: '2026-12-08',
     project: 'Back office 1.0 optimisation',
     url: '/prototypes/back-office/v1-optimisation/claim-details'
   },
@@ -316,13 +325,32 @@ module.exports = [
   },
   {
     type: 'Screen',
-    title: 'Review a withdrawal',
-    description: 'The live withdrawal review page: “Claim <number>”, the claim number, date of withdrawal, reason, how the issue was discovered and the details, then “Approve or reject the change?” for a team lead who did not ask for it. Everyone else sees it without the question.',
-    version: '1.1',
-    lastUpdated: '2026-12-07',
+    title: 'Withdraw a claim',
+    description: 'From “Withdraw claim” on the claim: “Are you sure you want to withdraw this claim?”, the claim number, a warning and the reason, then Withdraw and Cancel. The withdrawal goes to a team lead for approval.',
+    version: '1.0',
+    lastUpdated: '2026-12-08',
+    project: 'Back office 1.0 optimisation',
+    url: '/prototypes/back-office/v1-optimisation/withdraw'
+  },
+  {
+    type: 'Screen',
+    title: 'Review a change',
+    description: '“Change date of visit for claim <number>”: the original and updated values, how the issue was discovered and the reasons for change, then “Approve or reject the change?” for a team lead who did not ask for it. Everyone else sees it without the question. Team leads find it from the change log.',
+    version: '1.2',
+    lastUpdated: '2026-12-08',
     project: 'Back office 1.0 optimisation',
     url: '/prototypes/back-office/v1-optimisation/review'
   },
+  {
+    type: 'Screen',
+    title: 'Review a withdrawal',
+    description: 'The live withdrawal review page: “Claim <number>”, the claim number, date of withdrawal and reason, then “Approve or reject the change?”. Approving makes the claim Withdrawn. Opens the latest withdrawal: send one from the claim first, or use View change in the change log.',
+    version: '1.0',
+    lastUpdated: '2026-12-08',
+    project: 'Back office 1.0 optimisation',
+    url: '/prototypes/back-office/v1-optimisation/review/withdrawal'
+  },
+
   {
     type: 'Reference',
     title: 'Personas',
