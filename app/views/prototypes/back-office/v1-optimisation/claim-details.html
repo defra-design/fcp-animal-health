@@ -31,6 +31,11 @@
     replaced by a newer one, is a row of its own. The User column is the
     person's name only
   - the status has no Change link (Steve, 8 December 2026)
+  - a blue "Important" banner while changes wait for approval, naming
+    them. A withdrawal waiting for approval replaces it with "This claim
+    is pending withdrawal" (Steve, 10 December 2026). After a request or
+    decision, the green success banner shows instead, so there is only
+    ever one banner. Team leads also get a link to the change log
   - under the claim details, as in the RPA's design (8 December 2026):
     for a claim on hold, what to do next and "Move claim to ‘in check’",
     then "Withdraw claim" (v1-optimisation/withdraw.html). A withdrawal
@@ -83,6 +88,37 @@
       {% endif %}
     {% endset %}
     {{ govukNotificationBanner({ type: "success", html: bannerHtml }) }}
+
+  {# Otherwise, a blue "Important" banner while anything waits for
+     approval (Steve, 10 December 2026). A withdrawal waiting for approval
+     takes the place of the changes banner, as the whole claim may go.
+     Only one banner shows at a time, as GOV.UK advises. #}
+  {% elif claim.pendingWithdrawal %}
+    {% set bannerHtml %}
+      <h3 class="govuk-notification-banner__heading">This claim is pending withdrawal</h3>
+      <p class="govuk-body">{{ personas[claim.pendingWithdrawal.by].fullName }} asked to withdraw it on {{ claim.pendingWithdrawal.date | liveDate }}. A team lead needs to approve the withdrawal before the claim is removed.</p>
+      {% if v1IsTeamLead %}
+        <p class="govuk-body"><a class="govuk-notification-banner__link" href="/prototypes/back-office/v1-optimisation/change-log">Review it in the change log</a></p>
+      {% endif %}
+    {% endset %}
+    {{ govukNotificationBanner({ html: bannerHtml }) }}
+  {% else %}
+    {% set pendingNames = [] %}
+    {% for field in claim.fields %}
+      {% if field.pending %}
+        {% set pendingNames = (pendingNames.push(field.name), pendingNames) %}
+      {% endif %}
+    {% endfor %}
+    {% if pendingNames | length %}
+      {% set bannerHtml %}
+        <h3 class="govuk-notification-banner__heading">{{ "1 change to this claim is" if pendingNames | length == 1 else (pendingNames | length) + " changes to this claim are" }} pending approval</h3>
+        <p class="govuk-body">A team lead needs to approve {{ "it" if pendingNames | length == 1 else "them" }} before the claim is updated. Pending: {{ pendingNames | join(", ") }}.</p>
+        {% if v1IsTeamLead %}
+          <p class="govuk-body"><a class="govuk-notification-banner__link" href="/prototypes/back-office/v1-optimisation/change-log">Review {{ "it" if pendingNames | length == 1 else "them" }} in the change log</a></p>
+        {% endif %}
+      {% endset %}
+      {{ govukNotificationBanner({ html: bannerHtml }) }}
+    {% endif %}
   {% endif %}
 
   <hr class="govuk-section-break govuk-section-break--m govuk-section-break--visible">
