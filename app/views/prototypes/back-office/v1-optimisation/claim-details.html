@@ -36,6 +36,10 @@
     is pending withdrawal" (Steve, 10 December 2026). After a request or
     decision, the green success banner shows instead, so there is only
     ever one banner. Team leads also get a link to the change log
+  - while a withdrawal waits for approval, or once the claim is
+    withdrawn, there are no Change links, and the change pages go back to
+    the claim (Steve, 10 December 2026). They
+    are removed rather than greyed out: GOV.UK has no disabled link
   - under the claim details, as in the RPA's design (8 December 2026):
     for a claim on hold, what to do next and "Move claim to ‘in check’",
     then "Withdraw claim" (v1-optimisation/withdraw.html). A withdrawal
@@ -203,7 +207,9 @@
     {% set actionItems = [] %}
     {# Only Change links, for everyone: 1.0 has no Review link for team
        leads. They find changes waiting for approval from the change log. #}
-    {% if field.change or field.page %}
+    {# No Change links while a withdrawal waits for approval, or once the
+       claim is withdrawn (Steve, 10 December 2026) #}
+    {% if (field.change or field.page) and not claim.pendingWithdrawal and claim.status != "Withdrawn" %}
       {% set actionItems = (actionItems.push({ href: (claimPath + "/change/" + field.page) if field.page else "#", text: "Change", visuallyHiddenText: field.name or (field.label | lower) }), actionItems) %}
     {% endif %}
     {% set claimRows = (claimRows.push({

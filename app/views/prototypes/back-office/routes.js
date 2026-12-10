@@ -1194,6 +1194,10 @@ router.get(v1Path + '/change/:page', (req, res, next) => {
   if (!field) {
     return next()
   }
+  // No changes while a withdrawal waits for approval, or once withdrawn
+  if (res.locals.v1Claim.pendingWithdrawal || res.locals.v1Claim.status === 'Withdrawn') {
+    return res.redirect(v1Path + '/claim-details')
+  }
   renderV1Change(res, field)
 })
 
@@ -1201,6 +1205,9 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
   const field = findV1Field(res, req.params.page)
   if (!field) {
     return next()
+  }
+  if (res.locals.v1Claim.pendingWithdrawal || res.locals.v1Claim.status === 'Withdrawn') {
+    return res.redirect(v1Path + '/claim-details')
   }
   const answer = name => formAnswer(req, name)
   const note = answer('v1Note')
