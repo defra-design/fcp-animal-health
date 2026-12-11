@@ -1031,13 +1031,15 @@ router.use(v1Path, (req, res, next) => {
   const show = (field, text) => field.type === 'date' ? liveDate(text) : text
 
   // The history: the events in the data file, then a row for each request
-  // and each decision, oldest first, as in the live service
+  // and each decision, newest first (Olayinka, 11 December 2026; the live
+  // service is oldest first)
   const person = key => ({ name: personas[key] ? personas[key].fullName : key, role: personas[key] ? v1Role(key) : '' })
   // Each row's status is the request's status at that point in time: a
   // request row is always 'pending', a decision row is 'approved' or
   // 'rejected', and when a new request replaces one still waiting, a
-  // 'superseded' row comes just before the new request. order keeps rows
-  // with the same date and time in that order.
+  // 'superseded' row goes with the new request, just after it in the
+  // newest-first list. order keeps rows with the same date and time in
+  // that order.
   const requestEvents = requests.flatMap(request => {
     if (request.type === 'withdrawal') {
       const events = [{
@@ -1077,7 +1079,7 @@ router.use(v1Path, (req, res, next) => {
         time: request.time,
         order: 0,
         action: field.label + ' change superseded',
-        details: [{ key: 'Replaced by', value: 'the request by ' + person(request.by).name + ', below' }],
+        details: [{ key: 'Replaced by', value: 'the request by ' + person(request.by).name + ', above' }],
         status: 'superseded',
         ...person(request.by),
         note: ''
@@ -1121,7 +1123,7 @@ router.use(v1Path, (req, res, next) => {
   const history = [
     ...v1ClaimData.history.map(event => ({ ...event, name: event.user, order: 1 })),
     ...requestEvents
-  ].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.order - b.order)
+  ].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time) || b.order - a.order)
 
   res.locals.v1Claim = { ...v1ClaimData, status, fields, history, pendingWithdrawal }
   res.locals.v1Requests = requests
