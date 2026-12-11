@@ -60,9 +60,10 @@
       <p class="govuk-body"><strong>Current {{ field.name }}:</strong> {{ currentValue }}</p>
 
       {% if field.pending %}
-        {% set pendingValue = (field.pending.to | liveDate) if field.type == "date" else field.pending.to %}
+        {# Dates in a sentence are GOV.UK style, for example 11 December 2026 #}
+        {% set pendingValue = (field.pending.to | govukDate) if field.type == "date" else field.pending.to %}
         {{ govukWarningText({
-          text: personas[field.pending.by].fullName + " asked to change this to " + pendingValue + " on " + (field.pending.date | liveDate) + ". It is waiting for approval. If you send a change, it replaces theirs."
+          text: personas[field.pending.by].fullName + " asked to change this to " + pendingValue + " on " + (field.pending.date | govukDate) + ". It is waiting for approval. If you send a change, it replaces theirs."
         }) }}
       {% else %}
         {{ govukWarningText({

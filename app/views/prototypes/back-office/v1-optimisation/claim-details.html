@@ -33,7 +33,9 @@
   - the status has no Change link (Steve, 8 December 2026)
   - a blue "Important" banner while changes wait for approval, naming
     them. A withdrawal waiting for approval replaces it with "This claim
-    is pending withdrawal" (Steve, 10 December 2026). After a request or
+    is pending withdrawal" (Steve, 10 December 2026). Dates in banner text
+    are GOV.UK style, for example "11 December 2026": tables and summary
+    lists keep the live service's 11/12/2026. After a request or
     decision, the green success banner shows instead, so there is only
     ever one banner. Team leads also get a link to the change log
   - while a withdrawal waits for approval, or once the claim is
@@ -49,6 +51,9 @@
     withdrawal makes the status Withdrawn. The example claim is in check,
     as on the QA site (Steve, 8 December 2026), so it shows Recommend to
     pay and Recommend to reject, not the on-hold text
+  - while a withdrawal waits for approval, Recommend to pay, Recommend to
+    reject and "Move claim to ‘in check’" are disabled, with a line above
+    them saying why (Steve, 11 December 2026)
   - links to pages not built yet (the agreement, "Move claim to ‘in
     check’" and the recommend buttons) go nowhere ("#")
 
@@ -100,7 +105,7 @@
   {% elif claim.pendingWithdrawal %}
     {% set bannerHtml %}
       <h3 class="govuk-notification-banner__heading">This claim is pending withdrawal</h3>
-      <p class="govuk-body">{{ personas[claim.pendingWithdrawal.by].fullName }} asked to withdraw it on {{ claim.pendingWithdrawal.date | liveDate }}. A team lead needs to approve the withdrawal before the claim is removed.</p>
+      <p class="govuk-body">{{ personas[claim.pendingWithdrawal.by].fullName }} asked to withdraw it on {{ claim.pendingWithdrawal.date | govukDate }}. A team lead needs to approve the withdrawal before the claim is withdrawn.</p>
       {% if v1IsTeamLead %}
         <p class="govuk-body"><a class="govuk-notification-banner__link" href="/prototypes/back-office/v1-optimisation/change-log">Review it in the change log</a></p>
       {% endif %}
@@ -224,16 +229,36 @@
     {{ govukSummaryList({ rows: claimRows }) }}
 
     {# What to do next, under the claim details, as in the RPA's design
-       (8 December 2026). The buttons for pages not built yet go nowhere. #}
+       (8 December 2026). The buttons for pages not built yet go nowhere.
+       While a withdrawal waits for approval they are disabled, with a line
+       saying why (Steve, 11 December 2026). A link cannot be disabled, so
+       then they are <button> elements with the disabled attribute. #}
+    {% set actionsDisabled = claim.pendingWithdrawal %}
+    {% set disabledHelpHtml %}
+      <p class="govuk-body" id="claim-actions-disabled">You cannot do this while the withdrawal of this claim is waiting for approval. If a team lead rejects the withdrawal, you can carry on with the claim.</p>
+    {% endset %}
     {% if claim.status == "On hold" %}
       <p class="govuk-body">If you recommend this claim for a full verification check, move it to ‘in check’.</p>
       <p class="govuk-body">If no further checks are required, you do not need to do anything. The claim will automatically move to ‘ready to pay’.</p>
-      {{ govukButton({ text: "Move claim to ‘in check’", href: "#" }) }}
+      {% if actionsDisabled %}
+        {{ disabledHelpHtml | safe }}
+        {{ govukButton({ text: "Move claim to ‘in check’", disabled: true, attributes: { "aria-describedby": "claim-actions-disabled" } }) }}
+      {% else %}
+        {{ govukButton({ text: "Move claim to ‘in check’", href: "#" }) }}
+      {% endif %}
     {% elif claim.status == "In check" %}
-      <div class="govuk-button-group">
-        {{ govukButton({ text: "Recommend to pay", href: "#" }) }}
-        {{ govukButton({ text: "Recommend to reject", href: "#" }) }}
-      </div>
+      {% if actionsDisabled %}
+        {{ disabledHelpHtml | safe }}
+        <div class="govuk-button-group">
+          {{ govukButton({ text: "Recommend to pay", disabled: true, attributes: { "aria-describedby": "claim-actions-disabled" } }) }}
+          {{ govukButton({ text: "Recommend to reject", disabled: true, attributes: { "aria-describedby": "claim-actions-disabled" } }) }}
+        </div>
+      {% else %}
+        <div class="govuk-button-group">
+          {{ govukButton({ text: "Recommend to pay", href: "#" }) }}
+          {{ govukButton({ text: "Recommend to reject", href: "#" }) }}
+        </div>
+      {% endif %}
     {% endif %}
 
     {# No message while a withdrawal waits for approval, as in the live

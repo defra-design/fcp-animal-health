@@ -22,7 +22,11 @@
     which show here only if the request has them: the withdraw page in
     the RPA's design (withdraw.html) asks only for the reason
 
-  Then "Approve or reject the change?" with "Save and continue". There is
+  Then, for a change, "Approve or reject the change?". For a withdrawal,
+  "Do you want to withdraw this claim?", with "Yes, withdraw the claim"
+  and "No, keep the claim open": radio labels that make sense on their
+  own, as the GOV.UK Design System advises (11 December 2026). Both end
+  with "Save and continue". There is
   no note when approving or rejecting.
 
   2 views:
@@ -69,6 +73,12 @@
           {% set rows = (rows.push({ key: { text: "Details on why this claim should be withdrawn" }, value: { text: request.note } }), rows) %}
         {% endif %}
         {% set legendClasses = "govuk-fieldset__legend--s" %}
+        {# Radio labels that make sense on their own, describing the
+           outcome rather than a bare "Approve" or "Reject", as the GOV.UK
+           Design System advises (11 December 2026) #}
+        {% set question = "Do you want to withdraw this claim?" %}
+        {% set approveText = "Yes, withdraw the claim" %}
+        {% set rejectText = "No, keep the claim open" %}
       {% else %}
         <h1 class="govuk-heading-xl">{{ heading }}</h1>
         {% set rows = [
@@ -78,6 +88,9 @@
           { key: { text: "Reasons for change" }, value: { text: request.note or "None given" } }
         ] %}
         {% set legendClasses = "govuk-fieldset__legend--m" %}
+        {% set question = "Approve or reject the change?" %}
+        {% set approveText = "Approve" %}
+        {% set rejectText = "Reject" %}
       {% endif %}
 
       {{ govukSummaryList({ classes: "govuk-!-margin-bottom-8", rows: rows }) }}
@@ -88,12 +101,12 @@
             name: "v1Decision",
             idPrefix: "v1Decision",
             fieldset: {
-              legend: { text: "Approve or reject the change?", classes: legendClasses }
+              legend: { text: question, classes: legendClasses }
             },
             errorMessage: { text: errors.v1Decision } if errors and errors.v1Decision,
             items: [
-              { value: "approved", text: "Approve", checked: values and values.v1Decision == "approved" },
-              { value: "rejected", text: "Reject", checked: values and values.v1Decision == "rejected" }
+              { value: "approved", text: approveText, checked: values and values.v1Decision == "approved" },
+              { value: "rejected", text: rejectText, checked: values and values.v1Decision == "rejected" }
             ]
           }) }}
 

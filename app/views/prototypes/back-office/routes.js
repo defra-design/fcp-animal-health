@@ -1405,7 +1405,7 @@ router.post(v1Path + '/review/:id', (req, res, next) => {
   const decision = formAnswer(req, 'v1Decision')
   const errors = {}
   if (decision !== 'approved' && decision !== 'rejected') {
-    errors.v1Decision = 'Select if you approve or reject the change'
+    errors.v1Decision = found.request.type === 'withdrawal' ? 'Select if you want to withdraw this claim' : 'Select if you approve or reject the change'
   }
   if (Object.keys(errors).length) {
     return renderV1Review(res, found, { errors, values: req.body })
