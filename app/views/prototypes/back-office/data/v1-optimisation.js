@@ -94,7 +94,7 @@ module.exports = {
     { id: 'vetName', label: 'Vet’s name', value: 'Amelia', change: true, page: 'vet-name', name: 'vet’s name', example: { to: 'Amelia Jones', discovered: 'evidence', note: 'The vet summary gives her full name, Amelia Jones.' } },
     { id: 'vetRcvs', label: 'Vet’s RCVS number', value: '123465X', change: true, page: 'vet-rcvs', name: 'vet’s RCVS number', example: { to: '1234567', discovered: 'customer', note: 'The vet’s practice emailed with the correct RCVS number.' } },
     { id: 'animalsTested', label: 'Number of animals tested', value: '50' },
-    { id: 'urn', label: 'Unique lab reference number (URN)', value: 'URN8914224', page: 'urn', name: 'unique lab reference number (URN)', example: { to: 'URN8914242', discovered: 'evidence', note: 'The URN on the lab report ends 242, not 224.' } },
+    { id: 'urn', label: 'URN or test certificate', value: 'URN8914224', page: 'urn', name: 'URN or test certificate', example: { to: 'URN8914242', discovered: 'evidence', note: 'The URN on the lab report ends 242, not 224.' } },
     { id: 'testResult', label: 'Test result', type: 'radios', options: ['Positive', 'Negative'], value: 'Positive', page: 'test-result', name: 'test result', example: { to: 'Negative', discovered: 'evidence', note: 'The lab corrected the result. The amended lab report says negative.' } }
   ],
 

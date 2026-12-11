@@ -326,7 +326,7 @@ module.exports = [
     // the project index (layouts/project-index.html)
     pages: [
       { title: 'Test result', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/test-result' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/test-result' }] },
-      { title: 'Unique lab reference number (URN)', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/urn' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/urn' }] },
+      { title: 'URN or test certificate', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/urn' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/urn' }] },
       { title: 'Date of sampling', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/date-of-sampling' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/date-of-sampling' }] },
       { title: 'Date of visit', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/date-of-visit' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/date-of-visit' }] },
       { title: 'Herd CPH', links: [{ text: 'Change', url: '/prototypes/back-office/v1-optimisation/change/herd-cph' }, { text: 'Review', url: '/prototypes/back-office/v1-optimisation/review/example/herd-cph' }] },
