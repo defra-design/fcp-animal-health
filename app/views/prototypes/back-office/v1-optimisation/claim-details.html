@@ -52,8 +52,8 @@
     as on the QA site (Steve, 8 December 2026), so it shows Recommend to
     pay and Recommend to reject, not the on-hold text
   - while a withdrawal waits for approval, Recommend to pay, Recommend to
-    reject and "Move claim to ‘in check’" are disabled, with a line above
-    them saying why (Steve, 11 December 2026)
+    reject and "Move claim to ‘in check’" are removed, with no message
+    (Steve, 11 December 2026; briefly disabled with a line saying why)
   - links to pages not built yet (the agreement, "Move claim to ‘in
     check’" and the recommend buttons) go nowhere ("#")
 
@@ -230,30 +230,15 @@
 
     {# What to do next, under the claim details, as in the RPA's design
        (8 December 2026). The buttons for pages not built yet go nowhere.
-       While a withdrawal waits for approval they are disabled, with a line
-       saying why (Steve, 11 December 2026). A link cannot be disabled, so
-       then they are <button> elements with the disabled attribute. #}
-    {% set actionsDisabled = claim.pendingWithdrawal %}
-    {% set disabledHelpHtml %}
-      <p class="govuk-body" id="claim-actions-disabled">You cannot do this while the withdrawal of this claim is waiting for approval. If a team lead rejects the withdrawal, you can carry on with the claim.</p>
-    {% endset %}
-    {% if claim.status == "On hold" %}
-      <p class="govuk-body">If you recommend this claim for a full verification check, move it to ‘in check’.</p>
-      <p class="govuk-body">If no further checks are required, you do not need to do anything. The claim will automatically move to ‘ready to pay’.</p>
-      {% if actionsDisabled %}
-        {{ disabledHelpHtml | safe }}
-        {{ govukButton({ text: "Move claim to ‘in check’", disabled: true, attributes: { "aria-describedby": "claim-actions-disabled" } }) }}
-      {% else %}
+       While a withdrawal waits for approval they are removed, with no
+       message: the banner says the claim is pending withdrawal (Steve, 11
+       December 2026). #}
+    {% if not claim.pendingWithdrawal %}
+      {% if claim.status == "On hold" %}
+        <p class="govuk-body">If you recommend this claim for a full verification check, move it to ‘in check’.</p>
+        <p class="govuk-body">If no further checks are required, you do not need to do anything. The claim will automatically move to ‘ready to pay’.</p>
         {{ govukButton({ text: "Move claim to ‘in check’", href: "#" }) }}
-      {% endif %}
-    {% elif claim.status == "In check" %}
-      {% if actionsDisabled %}
-        {{ disabledHelpHtml | safe }}
-        <div class="govuk-button-group">
-          {{ govukButton({ text: "Recommend to pay", disabled: true, attributes: { "aria-describedby": "claim-actions-disabled" } }) }}
-          {{ govukButton({ text: "Recommend to reject", disabled: true, attributes: { "aria-describedby": "claim-actions-disabled" } }) }}
-        </div>
-      {% else %}
+      {% elif claim.status == "In check" %}
         <div class="govuk-button-group">
           {{ govukButton({ text: "Recommend to pay", href: "#" }) }}
           {{ govukButton({ text: "Recommend to reject", href: "#" }) }}
