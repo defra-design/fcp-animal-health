@@ -23,8 +23,10 @@
   The rest is the same on every page:
   - the new value starts empty, so the change is deliberate (GOV.UK's
     advice to pre-fill is for users changing their own answers)
-  - "How the issue was discovered" and "Enter details on why this change
-    is needed", as on the live withdrawal form (Olayinka, 3 December
+  - "How the issue was discovered" and "Enter details on why the <detail>
+    change is needed", for example "…why the test result change is
+    needed", naming the detail rather than "this change" (Steve, 11
+    December 2026), as on the live withdrawal form (Olayinka, 3 December
     2026). Both are required
   - if the detail already has a change waiting for approval, a warning
     says who asked for what, and that this change replaces it
@@ -89,7 +91,7 @@
         }) }}
 
         {{ govukTextarea({
-          label: { text: "Enter details on why this change is needed", classes: "govuk-label--m" },
+          label: { text: "Enter details on why the " + field.name + " change is needed", classes: "govuk-label--m" },
           hint: { text: "Say how the change came about and why it is needed, in as much detail as you can. The team lead who approves it will see this, and it is kept in the claim history." },
           id: "v1Note",
           name: "v1Note",

@@ -1094,7 +1094,7 @@ router.use(v1Path, (req, res, next) => {
         { key: 'Current ' + field.name, value: show(field, request.from) },
         { key: 'New ' + field.name, value: show(field, request.to) },
         ...(changeDiscovered[request.discovered] ? [{ key: 'How the issue was discovered', value: changeDiscovered[request.discovered].text }] : []),
-        ...(request.note ? [{ key: 'Enter details on why this change is needed', value: request.note }] : []),
+        ...(request.note ? [{ key: 'Enter details on why the ' + field.name + ' change is needed', value: request.note }] : []),
         ...(replaced ? [{ key: 'Replaces', value: 'the request by ' + person(replaced.by).name + ' on ' + liveDate(replaced.date) }] : [])
       ],
       status: 'pending',
@@ -1241,7 +1241,7 @@ router.post(v1Path + '/change/:page', (req, res, next) => {
     errors.v1Discovered = 'Select how the issue was discovered'
   }
   if (!note) {
-    errors.v1Note = 'Enter details on why this change is needed'
+    errors.v1Note = 'Enter details on why the ' + field.name + ' change is needed'
   }
   if (Object.keys(errors).length) {
     return renderV1Change(res, field, { errors, values: req.body })
