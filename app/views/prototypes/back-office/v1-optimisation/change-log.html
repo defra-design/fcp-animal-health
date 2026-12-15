@@ -40,6 +40,9 @@
   types of changes". This says "All types of change", as on the 2.0 change
   log.
 
+  Apply filters is a green (default) button, as it is the main action on
+  the page (secondary until 15 December 2026).
+
   Clear filters shows next to Apply filters when any filter is not on its
   default (All types, All types of change, Pending changes), and sets them
   back (from 15 December 2026, to match 2.0). It sets the defaults in the
@@ -193,7 +196,7 @@
       </div>
     </div>
     <div class="govuk-button-group">
-      {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
+      {{ govukButton({ text: "Apply filters" }) }}
       {% if filtersApplied %}
         <a class="govuk-link" href="{{ projectPath }}/change-log?v1ChangeLogType=all&amp;v1ChangeLogChange=all&amp;v1ChangeLogFilter=pending">Clear filters</a>
       {% endif %}

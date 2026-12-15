@@ -35,6 +35,8 @@
   A GET form with an "Apply filters" button, as GOV.UK guidance advises.
   When any filter is not on its default, a "Clear filters" link next to
   the button opens the page with no filters (from 15 December 2026).
+  Apply filters is a green (default) button, as it is the main action on
+  the page (secondary until 15 December 2026).
   "Me" is the signed-in user, Sanjay Mehta. "Case officers" and "Team
   leads" use each person's role when they created the flag.
 
@@ -150,7 +152,7 @@
       </div>
     </div>
     <div class="govuk-button-group">
-      {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
+      {{ govukButton({ text: "Apply filters" }) }}
       {% if filtersApplied %}
         <a class="govuk-link" href="{{ draftPath }}/flags">Clear filters</a>
       {% endif %}

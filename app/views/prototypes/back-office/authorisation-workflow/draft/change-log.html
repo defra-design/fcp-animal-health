@@ -97,6 +97,8 @@
   --------------------
   "Clear filters" shows next to Apply filters only when a filter is not on
   its default (from 15 December 2026).
+  Apply filters is a green (default) button, as it is the main action on
+  the page (secondary until 15 December 2026).
 
   A GET form. The Prototype Kit saves query string values in session data,
   so the template reads data.changeLogRecord, changeLogType,
@@ -344,7 +346,7 @@
     </div>
 
     <div class="govuk-button-group">
-      {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
+      {{ govukButton({ text: "Apply filters" }) }}
       {% if filtersApplied %}
         <a class="govuk-link" href="{{ changeLogPath }}?{{ defaultQuery }}&changeLogStatus=all">Clear filters</a>
       {% endif %}

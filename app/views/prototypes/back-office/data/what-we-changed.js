@@ -188,6 +188,7 @@ module.exports = [
       ],
       items: [
         { text: 'A Clear filters link sits next to the button, and only shows when a filter is on. It sets every filter back.', added: '2026-12-15' },
+        { text: 'Apply filters is a green button, as it is the main action on the page, as on the claims and agreements lists.', added: '2026-12-15' },
         { text: 'Every flag on agreements and claims, with why, who flagged it and their role.', added: '2026-11-20' },
         { text: 'Filter by what is flagged, who flagged it (me, case officers, team leads) and agreement type.', added: '2026-11-20' },
         { text: 'No create or delete buttons: flags are added and removed on the agreement or claim.', added: '2026-11-20' },
@@ -211,6 +212,7 @@ module.exports = [
         { text: 'Filter by claims or agreements, type of change, agreement type (IAHW or PBR), status, who made the change and when (last 24 hours, 7 days or 30 days).', added: '2026-11-18', updated: '2026-11-20' },
         { text: 'The Scheme filter is now called Agreement type, as on the claims, agreements and flags lists.', added: '2026-12-15' },
         { text: 'A Clear filters link sits next to the button, and only shows when a filter is on. It sets every filter back.', added: '2026-12-15' },
+        { text: 'Apply filters is a green button, as it is the main action on the page, as on the claims and agreements lists.', added: '2026-12-15' },
         { text: 'Type and Number columns: Claim or Agreement in bold, then the number, linking to it. The flags list is the same.', added: '2026-11-20' },
         { text: 'Sort by date, type, who made the change or status (waiting for approval first).', added: '2026-11-20' }
       ]
