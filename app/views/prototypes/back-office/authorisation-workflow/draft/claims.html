@@ -23,10 +23,13 @@
 
   How search and filters work
   ---------------------------
-  One GET form: the search box, then the Advanced search expander with the
-  filters, then a single Search button that sends both (from 15 December
-  2026; before, the search and the filters each had their own Search
-  button). The Prototype Kit saves the values in session data, so the
+  One GET form: the search box, then the Filters expander, then a single
+  Search button that sends both (from 15 December 2026; before, the search
+  and the filters each had their own Search button). The expander was
+  called "Advanced search" until 15 December 2026. It was renamed because
+  the MOJ "Filter a list" pattern says to use filters instead of advanced
+  search: the search box finds one record, the filters narrow the list.
+  The Prototype Kit saves the values in session data, so the
   template filters the rows. Opening the page with no filters in the
   address clears them (app/views/prototypes/back-office/routes.js), so a filter is never left on by
   mistake. Search matches claim number or SBI. Dates
@@ -94,7 +97,7 @@
   {% set species = data.claimsSpecies or "all" %}
   {% set flag = data.claimsFlag or "all" %}
   {% set status = data.claimsStatus or "all" %}
-  {% set advancedActive = agreementType != "all" or claimType != "all" or species != "all" or flag != "all" or status != "all" or fromIso or toIso %}
+  {% set filtersActive = agreementType != "all" or claimType != "all" or species != "all" or flag != "all" or status != "all" or fromIso or toIso %}
 
   {% set rows = [] %}
   {% for item in claims %}
@@ -128,9 +131,9 @@
     {% endif %}
   {% endfor %}
 
-  {# The advanced search fields sit inside the one search form, so a single
+  {# The filters sit inside the one search form, so a single
      Search button sends the search and the filters together #}
-  {% set advancedHtml %}
+  {% set filtersHtml %}
           <div class="govuk-grid-row">
             <div class="govuk-grid-column-one-third">
               {{ govukSelect({
@@ -253,19 +256,19 @@
     </div>
 
     {{ govukDetails({
-      summaryText: "Advanced search",
-      html: advancedHtml,
+      summaryText: "Filters",
+      html: filtersHtml,
       open: false
     }) }}
 
     {{ govukButton({ text: "Search" }) }}
   </form>
 
-  {# Advanced search is collapsed on every page load. The prototype
+  {# Filters are collapsed on every page load. The prototype
      remembers filters, so say when some are on, or results seem to be
      missing. #}
-  {% if advancedActive %}
-    {{ govukInsetText({ html: 'Advanced search filters are on, so some claims are not shown. <a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/claims?claimsSearch=&amp;claimsAgreementType=&amp;claimsClaimType=&amp;claimsSpecies=&amp;claimsFlag=&amp;claimsStatus=&amp;claimsFromDay=&amp;claimsFromMonth=&amp;claimsFromYear=&amp;claimsToDay=&amp;claimsToMonth=&amp;claimsToYear=">Clear all filters</a>' }) }}
+  {% if filtersActive %}
+    {{ govukInsetText({ html: 'Filters are on, so some claims are not shown. <a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/claims?claimsSearch=&amp;claimsAgreementType=&amp;claimsClaimType=&amp;claimsSpecies=&amp;claimsFlag=&amp;claimsStatus=&amp;claimsFromDay=&amp;claimsFromMonth=&amp;claimsFromYear=&amp;claimsToDay=&amp;claimsToMonth=&amp;claimsToYear=">Clear all filters</a>' }) }}
   {% endif %}
 
   <p class="govuk-body govuk-!-font-weight-bold">{{ rows | length }} search result{{ "" if rows | length == 1 else "s" }}</p>

@@ -55,8 +55,9 @@ module.exports = [
         { text: 'A Flags column next to the SBI shows if the claim is flagged, and if its agreement (the customer) is flagged.', added: '2026-11-20' },
         { text: 'Filter to claims that are flagged, that belong to a flagged agreement, or either.', added: '2026-11-20' },
         { text: 'Sort by flags, species, claim date or status, by selecting the column heading. Uses the MOJ sortable table.', added: '2026-11-20' },
-        { text: 'Advanced search is collapsed every time the page loads. If filters are on, a message says so, with a link to clear them.', added: '2026-11-20' },
-        { text: 'One Search button, below the Advanced search expander, sends the search and the filters together. Before, there were 2 Search buttons.', added: '2026-12-15' }
+        { text: 'Filters are collapsed every time the page loads. If any are on, a message says so, with a link to clear them.', added: '2026-11-20' },
+        { text: 'One Search button, below the Filters expander, sends the search and the filters together. Before, there were 2 Search buttons.', added: '2026-12-15' },
+        { text: 'The "Advanced search" expander is now called "Filters", as the MOJ Design System advises filters instead of advanced search. The search box finds one record. The filters narrow the list.', added: '2026-12-15' }
       ]
     },
     {
@@ -144,8 +145,9 @@ module.exports = [
       items: [
         { text: 'A Flags column shows if the agreement is flagged, and how many of its claims are flagged.', added: '2026-11-20' },
         { text: 'Filter to agreements that are flagged, that have flagged claims, or either.', added: '2026-11-20' },
-        { text: 'Sort by flags, organisation, agreement date or status. Advanced search is collapsed every time the page loads.', added: '2026-11-20' },
-        { text: 'One Search button, below the Advanced search expander, sends the search and the filters together. Before, there were 2 Search buttons.', added: '2026-12-15' }
+        { text: 'Sort by flags, organisation, agreement date or status. Filters are collapsed every time the page loads.', added: '2026-11-20' },
+        { text: 'One Search button, below the Filters expander, sends the search and the filters together. Before, there were 2 Search buttons.', added: '2026-12-15' },
+        { text: 'The "Advanced search" expander is now called "Filters", as the MOJ Design System advises filters instead of advanced search. The search box finds one record. The filters narrow the list.', added: '2026-12-15' }
       ]
     },
     {
