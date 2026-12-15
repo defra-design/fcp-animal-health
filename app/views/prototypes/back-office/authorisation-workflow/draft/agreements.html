@@ -23,7 +23,10 @@
 
   How search and filters work
   ---------------------------
-  A GET form. The Prototype Kit saves the values in session data, so the
+  One GET form: the search box, then the Advanced search expander with the
+  filters, then a single Search button that sends both (from 15 December
+  2026; before, the search and the filters each had their own Search
+  button). The Prototype Kit saves the values in session data, so the
   template filters the rows. Search matches agreement number, organisation
   or SBI. Dates filter on agreement date once day, month and year are all
   filled in.
@@ -110,9 +113,9 @@
     {% endif %}
   {% endfor %}
 
+  {# The advanced search fields sit inside the one search form, so a single
+     Search button sends the search and the filters together #}
   {% set advancedHtml %}
-        <form method="get" action="/prototypes/back-office/authorisation-workflow/draft/agreements" novalidate>
-          <input type="hidden" name="agreementsSearch" value="{{ data.agreementsSearch }}">
           <div class="govuk-grid-row">
             <div class="govuk-grid-column-one-third">
               {{ govukSelect({
@@ -179,11 +182,7 @@
                 { name: "agreementsToYear", label: "Year", classes: "govuk-input--width-4", value: data.agreementsToYear }
               ]
             }) }}
-          <div class="govuk-button-group">
-            {{ govukButton({ text: "Search" }) }}
-            <a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/agreements?agreementsSearch=&amp;agreementsAgreementType=&amp;agreementsFlag=&amp;agreementsStatus=&amp;agreementsFromDay=&amp;agreementsFromMonth=&amp;agreementsFromYear=&amp;agreementsToDay=&amp;agreementsToMonth=&amp;agreementsToYear=">Clear all filters</a>
-          </div>
-        </form>
+          <p class="govuk-body"><a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/agreements?agreementsSearch=&amp;agreementsAgreementType=&amp;agreementsFlag=&amp;agreementsStatus=&amp;agreementsFromDay=&amp;agreementsFromMonth=&amp;agreementsFromYear=&amp;agreementsToDay=&amp;agreementsToMonth=&amp;agreementsToYear=">Clear all filters</a></p>
   {% endset %}
 
   <h1 class="govuk-heading-xl">Agreements</h1>
@@ -198,16 +197,17 @@
           hint: { text: "Search by agreement number, organisation or SBI" },
           value: data.agreementsSearch
         }) }}
-        {{ govukButton({ text: "Search" }) }}
       </div>
     </div>
-  </form>
 
-  {{ govukDetails({
-    summaryText: "Advanced search",
-    html: advancedHtml,
-    open: false
-  }) }}
+    {{ govukDetails({
+      summaryText: "Advanced search",
+      html: advancedHtml,
+      open: false
+    }) }}
+
+    {{ govukButton({ text: "Search" }) }}
+  </form>
 
   {# Advanced search is collapsed on every page load. The prototype
      remembers filters, so say when some are on, or results seem to be

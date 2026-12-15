@@ -143,7 +143,8 @@ module.exports = [
       items: [
         { text: 'A Flags column shows if the agreement is flagged, and how many of its claims are flagged.', added: '2026-11-20' },
         { text: 'Filter to agreements that are flagged, that have flagged claims, or either.', added: '2026-11-20' },
-        { text: 'Sort by flags, organisation, agreement date or status. Advanced search is collapsed every time the page loads.', added: '2026-11-20' }
+        { text: 'Sort by flags, organisation, agreement date or status. Advanced search is collapsed every time the page loads.', added: '2026-11-20' },
+        { text: 'One Search button, below the Advanced search expander, sends the search and the filters together. Before, there were 2 Search buttons.', added: '2026-12-15' }
       ]
     },
     {
