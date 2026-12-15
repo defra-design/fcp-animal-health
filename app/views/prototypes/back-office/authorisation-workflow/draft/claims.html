@@ -23,7 +23,10 @@
 
   How search and filters work
   ---------------------------
-  A GET form. The Prototype Kit saves the values in session data, so the
+  One GET form: the search box, then the Advanced search expander with the
+  filters, then a single Search button that sends both (from 15 December
+  2026; before, the search and the filters each had their own Search
+  button). The Prototype Kit saves the values in session data, so the
   template filters the rows. Opening the page with no filters in the
   address clears them (app/views/prototypes/back-office/routes.js), so a filter is never left on by
   mistake. Search matches claim number or SBI. Dates
@@ -125,9 +128,9 @@
     {% endif %}
   {% endfor %}
 
+  {# The advanced search fields sit inside the one search form, so a single
+     Search button sends the search and the filters together #}
   {% set advancedHtml %}
-        <form method="get" action="/prototypes/back-office/authorisation-workflow/draft/claims" novalidate>
-          <input type="hidden" name="claimsSearch" value="{{ data.claimsSearch }}">
           <div class="govuk-grid-row">
             <div class="govuk-grid-column-one-third">
               {{ govukSelect({
@@ -231,11 +234,7 @@
                 { name: "claimsToYear", label: "Year", classes: "govuk-input--width-4", value: data.claimsToYear }
               ]
             }) }}
-          <div class="govuk-button-group">
-            {{ govukButton({ text: "Search" }) }}
-            <a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/claims?claimsSearch=&amp;claimsAgreementType=&amp;claimsClaimType=&amp;claimsSpecies=&amp;claimsFlag=&amp;claimsStatus=&amp;claimsFromDay=&amp;claimsFromMonth=&amp;claimsFromYear=&amp;claimsToDay=&amp;claimsToMonth=&amp;claimsToYear=">Clear all filters</a>
-          </div>
-        </form>
+          <p class="govuk-body"><a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/claims?claimsSearch=&amp;claimsAgreementType=&amp;claimsClaimType=&amp;claimsSpecies=&amp;claimsFlag=&amp;claimsStatus=&amp;claimsFromDay=&amp;claimsFromMonth=&amp;claimsFromYear=&amp;claimsToDay=&amp;claimsToMonth=&amp;claimsToYear=">Clear all filters</a></p>
   {% endset %}
 
   <h1 class="govuk-heading-xl">Claims</h1>
@@ -250,16 +249,17 @@
           hint: { text: "Search by claim number or SBI" },
           value: data.claimsSearch
         }) }}
-        {{ govukButton({ text: "Search" }) }}
       </div>
     </div>
-  </form>
 
-  {{ govukDetails({
-    summaryText: "Advanced search",
-    html: advancedHtml,
-    open: false
-  }) }}
+    {{ govukDetails({
+      summaryText: "Advanced search",
+      html: advancedHtml,
+      open: false
+    }) }}
+
+    {{ govukButton({ text: "Search" }) }}
+  </form>
 
   {# Advanced search is collapsed on every page load. The prototype
      remembers filters, so say when some are on, or results seem to be

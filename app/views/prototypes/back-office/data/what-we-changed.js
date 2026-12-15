@@ -55,7 +55,8 @@ module.exports = [
         { text: 'A Flags column next to the SBI shows if the claim is flagged, and if its agreement (the customer) is flagged.', added: '2026-11-20' },
         { text: 'Filter to claims that are flagged, that belong to a flagged agreement, or either.', added: '2026-11-20' },
         { text: 'Sort by flags, species, claim date or status, by selecting the column heading. Uses the MOJ sortable table.', added: '2026-11-20' },
-        { text: 'Advanced search is collapsed every time the page loads. If filters are on, a message says so, with a link to clear them.', added: '2026-11-20' }
+        { text: 'Advanced search is collapsed every time the page loads. If filters are on, a message says so, with a link to clear them.', added: '2026-11-20' },
+        { text: 'One Search button, below the Advanced search expander, sends the search and the filters together. Before, there were 2 Search buttons.', added: '2026-12-15' }
       ]
     },
     {
