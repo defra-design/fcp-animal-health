@@ -40,6 +40,12 @@
   types of changes". This says "All types of change", as on the 2.0 change
   log.
 
+  Clear filters shows next to Apply filters when any filter is not on its
+  default (All types, All types of change, Pending changes), and sets them
+  back (from 15 December 2026, to match 2.0). It sets the defaults in the
+  address rather than removing them, as 1.0 keeps filters when you come
+  back to the page.
+
   The filters are v1ChangeLogType, v1ChangeLogChange and
   v1ChangeLogFilter (status) in
   session data (the Prototype Kit saves the query string), so they are
@@ -56,6 +62,8 @@
   {% set filter = data.v1ChangeLogFilter or "pending" %}
   {% set typeFilter = data.v1ChangeLogType or "all" %}
   {% set changeFilter = data.v1ChangeLogChange or "all" %}
+  {# Any filter not on its default, to show Clear filters #}
+  {% set filtersApplied = typeFilter != "all" or changeFilter != "all" or filter != "pending" %}
   {% set statusTags = {
     pending: { text: "Pending", classes: "govuk-tag--yellow" },
     approved: { text: "Approved", classes: "govuk-tag--green" },
@@ -184,7 +192,12 @@
         }) }}
       </div>
     </div>
-    {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
+    <div class="govuk-button-group">
+      {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
+      {% if filtersApplied %}
+        <a class="govuk-link" href="{{ projectPath }}/change-log?v1ChangeLogType=all&amp;v1ChangeLogChange=all&amp;v1ChangeLogFilter=pending">Clear filters</a>
+      {% endif %}
+    </div>
   </form>
 
   {% if rows | length %}

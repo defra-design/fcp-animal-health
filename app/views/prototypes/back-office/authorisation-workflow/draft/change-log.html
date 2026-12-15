@@ -95,6 +95,9 @@
 
   How the filters work
   --------------------
+  "Clear filters" shows next to Apply filters only when a filter is not on
+  its default (from 15 December 2026).
+
   A GET form. The Prototype Kit saves query string values in session data,
   so the template reads data.changeLogRecord, changeLogType,
   changeLogScheme, changeLogStatus and changeLogBy. They are not shared
@@ -147,6 +150,8 @@
     {% endif %}
   {% endfor %}
   {% set typeFilter = data.changeLogType if data.changeLogType in typeValues else "all" %}
+  {# Any filter not on its default, to show Clear filters #}
+  {% set filtersApplied = recordFilter != "all" or typeFilter != "all" or schemeFilter != "all" or statusFilter != "all" or byFilter != "anyone" or periodFilter != "all" %}
 
   {# Made by options: internal users, then Assisted Digital #}
   {% set byItems = [{ value: "anyone", text: "Anyone" }] %}
@@ -340,7 +345,9 @@
 
     <div class="govuk-button-group">
       {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
-      <a class="govuk-link" href="{{ changeLogPath }}?{{ defaultQuery }}&changeLogStatus=all">Clear filters</a>
+      {% if filtersApplied %}
+        <a class="govuk-link" href="{{ changeLogPath }}?{{ defaultQuery }}&changeLogStatus=all">Clear filters</a>
+      {% endif %}
     </div>
   </form>
 

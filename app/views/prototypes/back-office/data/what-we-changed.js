@@ -57,6 +57,7 @@ module.exports = [
         { text: 'Sort by flags, species, claim date or status, by selecting the column heading. Uses the MOJ sortable table.', added: '2026-11-20' },
         { text: 'Filters are collapsed every time the page loads. If any are on, a message says so, with a link to clear them.', added: '2026-11-20' },
         { text: 'One Search button, below the Filters expander, sends the search and the filters together. Before, there were 2 Search buttons.', added: '2026-12-15' },
+        { text: 'A Clear filters link sits next to the button, and only shows when there is a search or a filter. It sets every filter back.', added: '2026-12-15' },
         { text: 'The "Advanced search" expander is now called "Filters", as the MOJ Design System advises filters instead of advanced search. The search box finds one record. The filters narrow the list.', added: '2026-12-15' }
       ]
     },
@@ -147,6 +148,7 @@ module.exports = [
         { text: 'Filter to agreements that are flagged, that have flagged claims, or either.', added: '2026-11-20' },
         { text: 'Sort by flags, organisation, agreement date or status. Filters are collapsed every time the page loads.', added: '2026-11-20' },
         { text: 'One Search button, below the Filters expander, sends the search and the filters together. Before, there were 2 Search buttons.', added: '2026-12-15' },
+        { text: 'A Clear filters link sits next to the button, and only shows when there is a search or a filter. It sets every filter back.', added: '2026-12-15' },
         { text: 'The "Advanced search" expander is now called "Filters", as the MOJ Design System advises filters instead of advanced search. The search box finds one record. The filters narrow the list.', added: '2026-12-15' }
       ]
     },
@@ -185,6 +187,7 @@ module.exports = [
         { text: 'Flags', path: '/flags' }
       ],
       items: [
+        { text: 'A Clear filters link sits next to the button, and only shows when a filter is on. It sets every filter back.', added: '2026-12-15' },
         { text: 'Every flag on agreements and claims, with why, who flagged it and their role.', added: '2026-11-20' },
         { text: 'Filter by what is flagged, who flagged it (me, case officers, team leads) and agreement type.', added: '2026-11-20' },
         { text: 'No create or delete buttons: flags are added and removed on the agreement or claim.', added: '2026-11-20' },
@@ -207,6 +210,7 @@ module.exports = [
         { text: 'Says how many changes are waiting for approval, with a link to just those.', added: '2026-11-19' },
         { text: 'Filter by claims or agreements, type of change, agreement type (IAHW or PBR), status, who made the change and when (last 24 hours, 7 days or 30 days).', added: '2026-11-18', updated: '2026-11-20' },
         { text: 'The Scheme filter is now called Agreement type, as on the claims, agreements and flags lists.', added: '2026-12-15' },
+        { text: 'A Clear filters link sits next to the button, and only shows when a filter is on. It sets every filter back.', added: '2026-12-15' },
         { text: 'Type and Number columns: Claim or Agreement in bold, then the number, linking to it. The flags list is the same.', added: '2026-11-20' },
         { text: 'Sort by date, type, who made the change or status (waiting for approval first).', added: '2026-11-20' }
       ]

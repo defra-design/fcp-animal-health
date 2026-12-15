@@ -29,6 +29,9 @@
   called "Advanced search" until 15 December 2026. It was renamed because
   the MOJ "Filter a list" pattern says to use filters instead of advanced
   search: the search box finds one record, the filters narrow the list.
+  When there is a search or a filter, a "Clear filters" link next to the
+  Search button opens the page with neither (from 15 December 2026; it
+  was in the expander and the inset text before, as "Clear all filters").
   The Prototype Kit saves the values in session data, so the
   template filters the rows. Search matches agreement number, organisation
   or SBI. Dates filter on agreement date once day, month and year are all
@@ -185,7 +188,6 @@
                 { name: "agreementsToYear", label: "Year", classes: "govuk-input--width-4", value: data.agreementsToYear }
               ]
             }) }}
-          <p class="govuk-body"><a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/agreements?agreementsSearch=&amp;agreementsAgreementType=&amp;agreementsFlag=&amp;agreementsStatus=&amp;agreementsFromDay=&amp;agreementsFromMonth=&amp;agreementsFromYear=&amp;agreementsToDay=&amp;agreementsToMonth=&amp;agreementsToYear=">Clear all filters</a></p>
   {% endset %}
 
   <h1 class="govuk-heading-xl">Agreements</h1>
@@ -209,14 +211,19 @@
       open: false
     }) }}
 
-    {{ govukButton({ text: "Search" }) }}
+    <div class="govuk-button-group">
+      {{ govukButton({ text: "Search" }) }}
+      {% if q or filtersActive %}
+        <a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/agreements">Clear filters</a>
+      {% endif %}
+    </div>
   </form>
 
   {# Filters are collapsed on every page load. The prototype
      remembers filters, so say when some are on, or results seem to be
      missing. #}
   {% if filtersActive %}
-    {{ govukInsetText({ html: 'Filters are on, so some agreements are not shown. <a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/agreements?agreementsSearch=&amp;agreementsAgreementType=&amp;agreementsFlag=&amp;agreementsStatus=&amp;agreementsFromDay=&amp;agreementsFromMonth=&amp;agreementsFromYear=&amp;agreementsToDay=&amp;agreementsToMonth=&amp;agreementsToYear=">Clear all filters</a>' }) }}
+    {{ govukInsetText({ text: 'Filters are on, so some agreements are not shown.' }) }}
   {% endif %}
 
   <p class="govuk-body govuk-!-font-weight-bold">{{ rows | length }} search result{{ "" if rows | length == 1 else "s" }}</p>

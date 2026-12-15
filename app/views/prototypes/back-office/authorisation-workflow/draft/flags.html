@@ -33,6 +33,8 @@
   How the filters work
   --------------------
   A GET form with an "Apply filters" button, as GOV.UK guidance advises.
+  When any filter is not on its default, a "Clear filters" link next to
+  the button opens the page with no filters (from 15 December 2026).
   "Me" is the signed-in user, Sanjay Mehta. "Case officers" and "Team
   leads" use each person's role when they created the flag.
 
@@ -67,6 +69,8 @@
   {% set recordFilter = data.flagsRecord or "all" %}
   {% set byFilter = data.flagsBy or "anyone" %}
   {% set schemeFilter = data.flagsScheme or "all" %}
+  {# Any filter not on its default, to show Clear filters #}
+  {% set filtersApplied = recordFilter != "all" or byFilter != "anyone" or schemeFilter != "all" %}
 
   {% set rows = [] %}
   {% for flag in flags %}
@@ -145,7 +149,12 @@
         }) }}
       </div>
     </div>
-    {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
+    <div class="govuk-button-group">
+      {{ govukButton({ text: "Apply filters", classes: "govuk-button--secondary" }) }}
+      {% if filtersApplied %}
+        <a class="govuk-link" href="{{ draftPath }}/flags">Clear filters</a>
+      {% endif %}
+    </div>
   </form>
 
   <p class="govuk-body govuk-!-font-weight-bold">{{ rows | length }} {{ "flag" if rows | length == 1 else "flags" }}</p>
