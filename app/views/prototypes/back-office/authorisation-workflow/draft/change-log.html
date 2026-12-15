@@ -24,9 +24,9 @@
      - Date
      - Type: Claim or Agreement, in bold so they are easy to pick out
      - Number: the claim or agreement number, linking to it. Claims have
-       the claim type below, as on the claims list. The scheme is not
+       the claim type below, as on the claims list. The agreement type is not
        shown, as agreement numbers already start with it (IAHW, AHWR or
-       PBR), and the Scheme filter covers it.
+       PBR), and the Agreement type filter covers it.
      The flags list uses the same Type and Number columns.
      - Change: a short summary, with the details listed below when there
        is more than one. The from and to values are in the record's
@@ -48,7 +48,8 @@
        Once a record is chosen and the filters applied, only that record's
        types show. GOV.UK dropdowns cannot group options, and changing one
        dropdown from another would need bespoke JavaScript.
-     - Scheme: IAHW or PBR
+     - Agreement type: IAHW or PBR (called Scheme until 15 December
+       2026, renamed to match the other lists and the 1.0 change log)
      - Status: waiting for approval, approved, rejected or no approval
        needed
      - Made by: each internal user, or Assisted Digital
@@ -280,11 +281,11 @@
         {{ govukSelect({
           id: "changeLogScheme",
           name: "changeLogScheme",
-          label: { text: "Scheme", classes: "govuk-label--s" },
+          label: { text: "Agreement type", classes: "govuk-label--s" },
           classes: "govuk-!-width-full",
           value: schemeFilter,
           items: [
-            { value: "all", text: "All schemes" },
+            { value: "all", text: "All types" },
             { value: "IAHW", text: "Improve Animal Health and Welfare (IAHW)" },
             { value: "PBR", text: "Poultry Biosecurity Review (PBR)" }
           ]

@@ -205,7 +205,8 @@ module.exports = [
         { text: 'One place to see what has changed, on claims and agreements, and what is waiting for approval.', added: '2026-11-18' },
         { text: 'One row per change, showing who made it and their role at the time. When a team lead decides, the same row shows who approved or rejected it.', added: '2026-11-19' },
         { text: 'Says how many changes are waiting for approval, with a link to just those.', added: '2026-11-19' },
-        { text: 'Filter by claims or agreements, type of change, scheme (IAHW or PBR), status, who made the change and when (last 24 hours, 7 days or 30 days).', added: '2026-11-18', updated: '2026-11-20' },
+        { text: 'Filter by claims or agreements, type of change, agreement type (IAHW or PBR), status, who made the change and when (last 24 hours, 7 days or 30 days).', added: '2026-11-18', updated: '2026-11-20' },
+        { text: 'The Scheme filter is now called Agreement type, as on the claims, agreements and flags lists.', added: '2026-12-15' },
         { text: 'Type and Number columns: Claim or Agreement in bold, then the number, linking to it. The flags list is the same.', added: '2026-11-20' },
         { text: 'Sort by date, type, who made the change or status (waiting for approval first).', added: '2026-11-20' }
       ]
