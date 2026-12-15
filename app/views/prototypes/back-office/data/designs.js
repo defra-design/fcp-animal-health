@@ -222,9 +222,9 @@ module.exports = [
   {
     type: 'Screen',
     title: 'Change log',
-    description: 'What has changed across claims and agreements, and what is waiting for approval: one row per change, with who made it and their role, and filters by record, type of change, scheme, status and person.',
-    version: '2.3',
-    lastUpdated: '2026-11-20',
+    description: 'What has changed across claims and agreements, and what is waiting for approval: one row per change, with who made it and their role, and filters by record, type of change, agreement type, status and person.',
+    version: '2.4',
+    lastUpdated: '2026-12-15',
     project: 'Back office 2.0 optimisation',
     stage: 'Draft',
     section: 'Change log',
@@ -233,9 +233,9 @@ module.exports = [
   {
     type: 'Screen',
     title: 'Change log',
-    description: 'Where team leads find changes and withdrawals to review: Agreement type and Status filters (Pending changes first), then each request with its agreement, claim number and type, the change, its date, its own status and a View change link. As in the RPA’s old design.',
-    version: '1.0',
-    lastUpdated: '2026-12-08',
+    description: 'Where team leads find changes and withdrawals to review: Agreement type, Type of change and Status filters (Pending changes first), then each request with its agreement, claim number and type, the change, its date, its own status and a View change link. Includes new agreements and claims made through Assisted Digital. As in the RPA’s design.',
+    version: '1.1',
+    lastUpdated: '2026-12-15',
     project: 'Back office 1.0 optimisation',
     url: '/prototypes/back-office/v1-optimisation/change-log'
   },

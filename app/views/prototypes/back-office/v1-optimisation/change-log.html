@@ -6,14 +6,20 @@
 
   Where team leads find changes and withdrawals to review: 1.0 has no
   Review link on the claim. Matches the RPA's design (8 December
-  2026): Agreement type (All types first) and Status (Pending changes
-  first) filters, then a table of Agreement
+  2026, with Type of change added on 15 December 2026): Agreement type
+  (All types first), Type of change (All types of change first) and Status
+  (Pending changes first) filters, then a table of Agreement
   number, Claim number and type, Change, Change date, Status and Details,
   with a "View change" link to the review page.
 
   Every request is a row with its own status: Pending, Approved, Rejected
   or Superseded (replaced by a newer request for the same detail). The
-  example data has one claim, so every row is for it. Newest first.
+  example data has one claim, so most rows are for it. Two more rows, from
+  the RPA's design, are a new agreement and a new claim made through
+  Assisted Digital, for other customers (otherChanges in
+  data/v1-optimisation.js). A new agreement has no claim, so its claim
+  shows "N/A", as in the design. Their claim and View change links go
+  nowhere, as those pages are not built. Newest first.
   Change date sorts with the MOJ sortable table (data-sort-value holds
   the date and time).
 
@@ -25,11 +31,17 @@
     shown for a single page
   - the agreement link goes nowhere, as the agreement page is not built
 
-  The agreement type options match the 2.0 change log's schemes. The
+  The agreement type options match the 2.0 change log's. The
   example claim's agreement is IAHW, so Poultry Biosecurity Review (PBR)
   shows nothing.
 
-  The filters are v1ChangeLogType and v1ChangeLogFilter (status) in
+  Type of change lists each claim detail that has a change page, then
+  Withdraw claim and the 2 Assisted Digital types. The design says "All
+  types of changes". This says "All types of change", as on the 2.0 change
+  log.
+
+  The filters are v1ChangeLogType, v1ChangeLogChange and
+  v1ChangeLogFilter (status) in
   session data (the Prototype Kit saves the query string), so they are
   kept when you come back.
 
@@ -43,8 +55,7 @@
 {% block content %}
   {% set filter = data.v1ChangeLogFilter or "pending" %}
   {% set typeFilter = data.v1ChangeLogType or "all" %}
-  {# The agreement type is the start of the agreement number, for example IAHW #}
-  {% set agreementType = v1Claim.agreement.number.split("-")[0] %}
+  {% set changeFilter = data.v1ChangeLogChange or "all" %}
   {% set statusTags = {
     pending: { text: "Pending", classes: "govuk-tag--yellow" },
     approved: { text: "Approved", classes: "govuk-tag--green" },
@@ -54,25 +65,80 @@
   {# Short claim type, as in the design, from the type of visit #}
   {% set claimType = "Follow-up" if "follow-up" in (v1FieldById.typeOfVisit.value | lower) else "Review" %}
 
+  {# Type of change: each claim detail that has a change page, then
+     withdrawals and Assisted Digital. The value is the detail's id, or
+     "withdrawal", "newAgreement" or "newClaim". #}
+  {% set otherChangeText = {
+    withdrawal: "Withdraw claim",
+    newAgreement: "New agreement via Assisted Digital",
+    newClaim: "New claim via Assisted Digital"
+  } %}
+  {% set changeItems = [{ value: "all", text: "All types of change", selected: changeFilter == "all" }] %}
+  {% for field in v1Claim.fields %}
+    {% if field.page %}
+      {% set changeItems = (changeItems.push({ value: field.id, text: field.label, selected: changeFilter == field.id }), changeItems) %}
+    {% endif %}
+  {% endfor %}
+  {% for value, text in otherChangeText %}
+    {% set changeItems = (changeItems.push({ value: value, text: text, selected: changeFilter == value }), changeItems) %}
+  {% endfor %}
+
+  {# Every row, as the same shape: the example claim's requests, then the
+     other changes (data/v1-optimisation.js otherChanges) #}
+  {% set entries = [] %}
+  {# A withdrawal says "Withdraw claim", not "Claim withdrawn" (8 December 2026) #}
+  {% for request in v1Requests %}
+    {% set kind = "withdrawal" if request.type == "withdrawal" else request.fieldId %}
+    {% set entries = (entries.push({
+      kind: kind,
+      change: otherChangeText.withdrawal if kind == "withdrawal" else v1FieldById[request.fieldId].label + " changed",
+      agreement: v1Claim.agreement.number,
+      claim: v1Claim.number,
+      claimHref: projectPath + "/claim-details",
+      claimType: claimType,
+      date: request.date,
+      time: request.time,
+      when: request.date + " " + request.time,
+      status: request.status,
+      viewHref: projectPath + "/review/" + request.id
+    }), entries) %}
+  {% endfor %}
+  {% for item in v1OtherChanges %}
+    {% set entries = (entries.push({
+      kind: item.type,
+      change: otherChangeText[item.type],
+      agreement: item.agreement,
+      claim: item.claim,
+      claimHref: "#",
+      claimType: item.claimType,
+      date: item.date,
+      time: item.time,
+      when: item.date + " " + item.time,
+      status: item.status,
+      viewHref: "#"
+    }), entries) %}
+  {% endfor %}
+
   {% set rows = [] %}
-  {% for request in v1Requests | reverse %}
-    {% if (filter == "all" or request.status == filter) and (typeFilter == "all" or typeFilter == agreementType) %}
-      {% if request.type == "withdrawal" %}
-        {# "Withdraw claim", not "Claim withdrawn" (Steve, 8 December 2026) #}
-        {% set change = "Withdraw claim" %}
-      {% else %}
-        {% set change = v1FieldById[request.fieldId].label + " changed" %}
-      {% endif %}
+  {% for entry in entries | sort(true, false, "when") %}
+    {# The agreement type is the start of the agreement number, for example IAHW #}
+    {% if (filter == "all" or entry.status == filter)
+      and (typeFilter == "all" or typeFilter == entry.agreement.split("-")[0])
+      and (changeFilter == "all" or changeFilter == entry.kind) %}
       {% set claimHtml %}
-        <a class="govuk-link" href="{{ projectPath }}/claim-details">{{ v1Claim.number }}</a><br>{{ claimType }}
+        {%- if entry.claim -%}
+          <a class="govuk-link" href="{{ entry.claimHref }}">{{ entry.claim }}</a><br>{{ entry.claimType }}
+        {%- else -%}
+          N/A
+        {%- endif -%}
       {% endset %}
       {% set rows = (rows.push([
-        { html: '<a class="govuk-link" href="#">' + v1Claim.agreement.number + '</a>' },
+        { html: '<a class="govuk-link" href="#">' + entry.agreement + '</a>' },
         { html: claimHtml },
-        { text: change },
-        { text: request.date | liveDate, attributes: { "data-sort-value": request.date + " " + request.time } },
-        { html: govukTag(statusTags[request.status]) },
-        { html: '<a class="govuk-link" href="' + projectPath + '/review/' + request.id + '">View change<span class="govuk-visually-hidden">: ' + change + ', ' + v1Claim.number + '</span></a>' }
+        { text: entry.change },
+        { text: entry.date | liveDate, attributes: { "data-sort-value": entry.when } },
+        { html: govukTag(statusTags[entry.status]) },
+        { html: '<a class="govuk-link" href="' + entry.viewHref + '">View change<span class="govuk-visually-hidden">: ' + entry.change + ', ' + (entry.claim or entry.agreement) + '</span></a>' }
       ]), rows) %}
     {% endif %}
   {% endfor %}
@@ -92,6 +158,15 @@
             { value: "IAHW", text: "Improve Animal Health and Welfare (IAHW)", selected: typeFilter == "IAHW" },
             { value: "PBR", text: "Poultry Biosecurity Review (PBR)", selected: typeFilter == "PBR" }
           ]
+        }) }}
+      </div>
+      <div class="govuk-grid-column-one-third">
+        {{ govukSelect({
+          id: "v1ChangeLogChange",
+          name: "v1ChangeLogChange",
+          label: { text: "Type of change", classes: "govuk-label--s" },
+          classes: "govuk-!-width-full",
+          items: changeItems
         }) }}
       </div>
       <div class="govuk-grid-column-one-third">

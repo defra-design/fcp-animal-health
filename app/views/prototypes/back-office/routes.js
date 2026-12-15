@@ -1127,6 +1127,8 @@ router.use(v1Path, (req, res, next) => {
 
   res.locals.v1Claim = { ...v1ClaimData, status, fields, history, pendingWithdrawal }
   res.locals.v1Requests = requests
+  // Other change log rows, such as Assisted Digital agreements and claims
+  res.locals.v1OtherChanges = v1ClaimData.otherChanges
   // The claim's fields by id, for example v1FieldById.testResult
   res.locals.v1FieldById = fieldById
   res.locals.v1UserKey = userKey

@@ -141,5 +141,32 @@ module.exports = {
       note: 'The date of visit is after the claim date. The vet summary says 14 October.',
       status: 'pending'
     }
+  ],
+
+  // Other rows on the change log, from the RPA's change log design
+  // (15 December 2026): an agreement and a claim made through Assisted
+  // Digital, waiting for a team lead. They are for other customers, not the
+  // example claim, so they only show on the change log. type is
+  // 'newAgreement' or 'newClaim'. A new agreement has no claim. Their
+  // View change links go nowhere, as the review page for them is not built.
+  otherChanges: [
+    {
+      id: 'ad-agreement-1',
+      type: 'newAgreement',
+      agreement: 'IAHW-Q3LD-8XFR',
+      date: '2026-12-11',
+      time: '10:18:42',
+      status: 'pending'
+    },
+    {
+      id: 'ad-claim-1',
+      type: 'newClaim',
+      agreement: 'IAHW-P6VN-4HCE',
+      claim: 'REBC-K2TX-9MWD',
+      claimType: 'Review',
+      date: '2026-12-12',
+      time: '14:05:19',
+      status: 'pending'
+    }
   ]
 }
