@@ -23,6 +23,11 @@
 
   How search and filters work
   ---------------------------
+  The form, count, no results message and page title count use the shared
+  macros in app/views/prototypes/back-office/includes/filter-list.html, as
+  every filtered list does (from 15 December 2026). The filters are worked
+  out before the page, so the title can show the count.
+
   One GET form: the search box, then the Filters expander, then a single
   Search button that sends both (from 15 December 2026; before, the search
   and the filters each had their own Search button). The expander was
@@ -80,58 +85,67 @@
 #}
 
 {% set draftPath = "/prototypes/back-office/authorisation-workflow/draft" %}
-{% set pageName = design.title if design else "Claims" %}
 {% set navActive = "claims" %}
 {% set navCurrent = "claims" %}
+{% set listPath = draftPath + "/claims" %}
+
+{% from "prototypes/back-office/includes/filter-list.html" import filterForm, filterCount, noResults, titleCount %}
+
+{# Claims and their flags, from app/views/prototypes/back-office/data/claims.js and data/flags.js,
+   set by app/views/prototypes/back-office/routes.js #}
+{% set claims = claimsList %}
+
+{# Date range from the date inputs, as YYYY-MM-DD, only when complete #}
+{% set fromIso = (data.claimsFromYear + "-" + ("0" + data.claimsFromMonth).slice(-2) + "-" + ("0" + data.claimsFromDay).slice(-2)) if (data.claimsFromDay and data.claimsFromMonth and data.claimsFromYear) else "" %}
+{% set toIso = (data.claimsToYear + "-" + ("0" + data.claimsToMonth).slice(-2) + "-" + ("0" + data.claimsToDay).slice(-2)) if (data.claimsToDay and data.claimsToMonth and data.claimsToYear) else "" %}
+{% set q = (data.claimsSearch or "") | trim | upper %}
+{% set agreementType = data.claimsAgreementType or "all" %}
+{% set claimType = data.claimsClaimType or "all" %}
+{% set species = data.claimsSpecies or "all" %}
+{% set flag = data.claimsFlag or "all" %}
+{% set status = data.claimsStatus or "all" %}
+{% set filtersActive = agreementType != "all" or claimType != "all" or species != "all" or flag != "all" or status != "all" or fromIso or toIso %}
+
+{% set matched = [] %}
+{% for item in claims %}
+  {% if (not q or q in item.claim or q in item.sbi)
+    and (agreementType == "all" or item.agreementType == agreementType)
+    and (claimType == "all" or item.claimType == claimType)
+    and (species == "all" or item.speciesKey == species)
+    and (flag == "all"
+      or (flag == "claim" and item.claimFlag)
+      or (flag == "agreement" and item.agreementFlag)
+      or (flag == "either" and (item.claimFlag or item.agreementFlag))
+      or (flag == "none" and not item.claimFlag and not item.agreementFlag))
+    and (status == "all" or item.status == status)
+    and (not fromIso or item.date >= fromIso)
+    and (not toIso or item.date <= toIso) %}
+    {% set matched = (matched.push(item), matched) %}
+  {% endif %}
+{% endfor %}
+
+{% set pageName = (design.title if design else "Claims") + " " + titleCount(matched | length, claims | length) %}
 
 {% block content %}
-  {# Claims and their flags, from app/views/prototypes/back-office/data/claims.js and data/flags.js,
-     set by app/views/prototypes/back-office/routes.js #}
-  {% set claims = claimsList %}
-
   {% set statusClasses = { "Ready to pay": "", "In check": "govuk-tag--orange", "Recommended to pay": "govuk-tag--orange", "On hold": "govuk-tag--purple", Paid: "govuk-tag--green", Withdrawn: "govuk-tag--grey" } %}
 
-  {# Date range from the date inputs, as YYYY-MM-DD, only when complete #}
-  {% set fromIso = (data.claimsFromYear + "-" + ("0" + data.claimsFromMonth).slice(-2) + "-" + ("0" + data.claimsFromDay).slice(-2)) if (data.claimsFromDay and data.claimsFromMonth and data.claimsFromYear) else "" %}
-  {% set toIso = (data.claimsToYear + "-" + ("0" + data.claimsToMonth).slice(-2) + "-" + ("0" + data.claimsToDay).slice(-2)) if (data.claimsToDay and data.claimsToMonth and data.claimsToYear) else "" %}
-  {% set q = (data.claimsSearch or "") | trim | upper %}
-  {% set agreementType = data.claimsAgreementType or "all" %}
-  {% set claimType = data.claimsClaimType or "all" %}
-  {% set species = data.claimsSpecies or "all" %}
-  {% set flag = data.claimsFlag or "all" %}
-  {% set status = data.claimsStatus or "all" %}
-  {% set filtersActive = agreementType != "all" or claimType != "all" or species != "all" or flag != "all" or status != "all" or fromIso or toIso %}
-
   {% set rows = [] %}
-  {% for item in claims %}
-    {% if (not q or q in item.claim or q in item.sbi)
-      and (agreementType == "all" or item.agreementType == agreementType)
-      and (claimType == "all" or item.claimType == claimType)
-      and (species == "all" or item.speciesKey == species)
-      and (flag == "all"
-        or (flag == "claim" and item.claimFlag)
-        or (flag == "agreement" and item.agreementFlag)
-        or (flag == "either" and (item.claimFlag or item.agreementFlag))
-        or (flag == "none" and not item.claimFlag and not item.agreementFlag))
-      and (status == "all" or item.status == status)
-      and (not fromIso or item.date >= fromIso)
-      and (not toIso or item.date <= toIso) %}
-      {% set flagsHtml %}
-        {% if item.agreementFlag %}{{ govukTag({ text: "Agreement flagged", classes: "govuk-tag--red govuk-!-margin-bottom-1" }) }}{% endif %}
-        {% if item.agreementFlag and item.claimFlag %}<br>{% endif %}
-        {% if item.claimFlag %}{{ govukTag({ text: "Claim flagged", classes: "govuk-tag--yellow" }) }}{% endif %}
-      {% endset %}
-      {% set rows = (rows.push([
-        { html: '<a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/claim-details">' + item.claim + '</a><br>' + item.claimType },
-        { text: item.sbi },
-        { html: flagsHtml, attributes: { "data-sort-value": (2 if item.agreementFlag else 0) + (1 if item.claimFlag else 0) } },
-        { text: item.species },
-        { text: item.herd },
-        { text: item.cph },
-        { text: item.date | govukShortDate, attributes: { "data-sort-value": item.date } },
-        { html: govukTag({ text: item.status, classes: statusClasses[item.status] }), attributes: { "data-sort-value": item.status } }
-      ]), rows) %}
-    {% endif %}
+  {% for item in matched %}
+    {% set flagsHtml %}
+      {% if item.agreementFlag %}{{ govukTag({ text: "Agreement flagged", classes: "govuk-tag--red govuk-!-margin-bottom-1" }) }}{% endif %}
+      {% if item.agreementFlag and item.claimFlag %}<br>{% endif %}
+      {% if item.claimFlag %}{{ govukTag({ text: "Claim flagged", classes: "govuk-tag--yellow" }) }}{% endif %}
+    {% endset %}
+    {% set rows = (rows.push([
+      { html: '<a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/claim-details">' + item.claim + '</a><br>' + item.claimType },
+      { text: item.sbi },
+      { html: flagsHtml, attributes: { "data-sort-value": (2 if item.agreementFlag else 0) + (1 if item.claimFlag else 0) } },
+      { text: item.species },
+      { text: item.herd },
+      { text: item.cph },
+      { text: item.date | govukShortDate, attributes: { "data-sort-value": item.date } },
+      { html: govukTag({ text: item.status, classes: statusClasses[item.status] }), attributes: { "data-sort-value": item.status } }
+    ]), rows) %}
   {% endfor %}
 
   {# The filters sit inside the one search form, so a single
@@ -146,7 +160,7 @@
                 classes: "govuk-!-width-full",
                 value: data.claimsAgreementType or "all",
                 items: [
-                { value: "all", text: "All types" },
+                { value: "all", text: "All agreement types" },
                 { value: "iahw", text: "Improve Animal Health and Welfare (IAHW)" },
                 { value: "pbr", text: "Poultry Biosecurity Review (PBR)" }
                 ]
@@ -160,7 +174,7 @@
                 classes: "govuk-!-width-full",
                 value: data.claimsClaimType or "all",
                 items: [
-                { value: "all", text: "All types" },
+                { value: "all", text: "All claim types" },
                 { value: "Review", text: "Review" },
                 { value: "Endemics", text: "Endemics" }
                 ]
@@ -244,7 +258,7 @@
 
   <h1 class="govuk-heading-xl">Claims</h1>
 
-  <form method="get" action="/prototypes/back-office/authorisation-workflow/draft/claims" novalidate>
+  {% call filterForm({ action: listPath, buttonText: "Search", filtersApplied: q or filtersActive }) %}
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-two-thirds">
         {{ govukInput({
@@ -262,14 +276,7 @@
       html: filtersHtml,
       open: false
     }) }}
-
-    <div class="govuk-button-group">
-      {{ govukButton({ text: "Search" }) }}
-      {% if q or filtersActive %}
-        <a class="govuk-link" href="/prototypes/back-office/authorisation-workflow/draft/claims">Clear filters</a>
-      {% endif %}
-    </div>
-  </form>
+  {% endcall %}
 
   {# Filters are collapsed on every page load. The prototype
      remembers filters, so say when some are on, or results seem to be
@@ -278,9 +285,9 @@
     {{ govukInsetText({ text: 'Filters are on, so some claims are not shown.' }) }}
   {% endif %}
 
-  <p class="govuk-body govuk-!-font-weight-bold">{{ rows | length }} search result{{ "" if rows | length == 1 else "s" }}</p>
-
   {% if rows | length %}
+    {{ filterCount({ shown: rows | length, total: claims | length, singular: "claim", plural: "claims", sortable: true }) }}
+
     {{ govukTable({
       caption: "Claims",
       attributes: { "data-module": "moj-sortable-table" },
@@ -309,6 +316,6 @@
       ]
     }) }}
   {% else %}
-    <p class="govuk-body">There are no claims that match your search.</p>
+    {{ noResults({ plural: "claims", clearHref: listPath, message: "No claims match your search or filters." }) }}
   {% endif %}
 {% endblock %}

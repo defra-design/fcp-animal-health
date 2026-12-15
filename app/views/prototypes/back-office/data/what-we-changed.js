@@ -38,7 +38,8 @@ module.exports = [
         { text: 'Every action is recorded in the history: what changed, from what to what, who did it, their role at the time, why, and the date and time.', added: '2026-11-19', updated: '2026-11-20' },
         { text: 'Dates are written in full, or as 5/11/2026 in tables where space is tight.', added: '2026-11-19' },
         { text: '2 types of back office user: case officers, who can request changes, and team leads, who approve or reject them.', added: '2026-11-20' },
-        { text: 'Agreements and claims can both be flagged. Flags show wherever the agreement or claim appears.', added: '2026-11-20' }
+        { text: 'Agreements and claims can both be flagged. Flags show wherever the agreement or claim appears.', added: '2026-11-20' },
+        { text: 'Every list with filters works the same way: one green button, a Clear filters link when filters are on, “Showing 2 of 8 changes”, a message instead of the table when nothing matches, and the count in the page title for screen reader users. Default options say what they cover, such as “All claim types”.', added: '2026-12-15' }
       ]
     }
   ]

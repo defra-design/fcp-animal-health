@@ -1,0 +1,106 @@
+{#
+  Shared macros for filtered lists
+  ================================
+
+  Every filtered list in Back office 1.0 and 2.0 uses these, so the
+  filters work and read the same way on every page (from 15 December
+  2026). Used by the 2.0 claims, agreements, flags and change log lists,
+  and the 1.0 change log.
+
+  Import into a page with:
+  {% from "prototypes/back-office/includes/filter-list.html" import filterForm, filterCount, noResults, titleCount %}
+
+  The pattern
+  -----------
+  - A GET form, so the filters are in the address and can be shared.
+  - The page's own filters go inside the form (the macro's caller block),
+    each select with a small label above it, laid out in rows of up to 3
+    with the GOV.UK grid.
+  - One button, green: "Apply filters", or "Search" on lists that lead
+    with a search box. It is secondary only if the page has another main
+    action, as a page should have only one green button.
+  - A "Clear filters" link next to the button, only when a filter (or a
+    search) is not on its default. It sets every filter back.
+  - Below the form, "Showing 8 changes." or "Showing 2 of 8 changes.",
+    with "Select a column heading to sort." for sortable tables.
+  - When nothing matches, no table: "No changes match your filters." and
+    a link to clear them.
+  - The page title has the count, for example "Change log (2 of 8)", as
+    the page reloads after Apply filters and screen readers read the title
+    first.
+
+  "X of Y" shows whenever the list shows fewer than all the items, so it
+  is right for the 1.0 change log too, which opens on pending changes.
+
+  Built only with GOV.UK Frontend macros and classes. No bespoke CSS, HTML
+  components or JS.
+#}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{#
+  filterForm(params), with the filters in a caller block:
+  {% call filterForm({ action: "/path", filtersApplied: true }) %}
+    ...selects...
+  {% endcall %}
+
+  params:
+    action         - the page's address, which the form sends to
+    filtersApplied - true when any filter, or the search, is not on its
+                     default, to show Clear filters
+    clearHref      - optional: where Clear filters goes. Defaults to the
+                     page with no query string (2.0 routes clear the
+                     filters when a list opens with none)
+    buttonText     - optional: defaults to "Apply filters"
+    secondary      - optional: true if the page already has a main action
+#}
+{% macro filterForm(params) %}
+  <form method="get" action="{{ params.action }}" novalidate>
+    {{ caller() }}
+    <div class="govuk-button-group">
+      {{ govukButton({
+        text: params.buttonText or "Apply filters",
+        classes: "govuk-button--secondary" if params.secondary else "",
+        preventDoubleClick: true
+      }) }}
+      {% if params.filtersApplied %}
+        <a class="govuk-link" href="{{ params.clearHref or params.action }}">Clear filters</a>
+      {% endif %}
+    </div>
+  </form>
+{% endmacro %}
+
+{#
+  filterCount(params): "Showing 8 claims." or "Showing 2 of 8 claims."
+
+  params:
+    shown    - how many items match the filters
+    total    - how many items there are
+    singular - for example "claim"
+    plural   - for example "claims"
+    sortable - optional: true to add "Select a column heading to sort."
+#}
+{% macro filterCount(params) -%}
+  <p class="govuk-body">Showing {{ (params.shown ~ " of ") if params.shown != params.total else "" }}{{ params.total }} {{ params.singular if params.total == 1 else params.plural }}.{{ " Select a column heading to sort." if params.sortable else "" }}</p>
+{%- endmacro %}
+
+{#
+  noResults(params): shown instead of the table when nothing matches
+
+  params:
+    plural    - for example "claims"
+    clearHref - where Clear filters goes
+    message   - optional: defaults to "No claims match your filters."
+    clearTo   - optional: what clearing shows. Defaults to "all claims"
+#}
+{% macro noResults(params) %}
+  <p class="govuk-body">{{ params.message or ("No " + params.plural + " match your filters.") }}</p>
+  <p class="govuk-body"><a class="govuk-link" href="{{ params.clearHref }}">Clear filters</a> to see {{ params.clearTo or ("all " + params.plural) }}.</p>
+{% endmacro %}
+
+{#
+  titleCount(shown, total): "(8)" or "(2 of 8)", for the page title
+#}
+{% macro titleCount(shown, total) -%}
+  ({{ (shown ~ " of ") if shown != total else "" }}{{ total }})
+{%- endmacro %}

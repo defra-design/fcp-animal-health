@@ -95,6 +95,11 @@
 
   How the filters work
   --------------------
+  The form, count, no results message and page title count use the shared
+  macros in app/views/prototypes/back-office/includes/filter-list.html, as
+  every filtered list does (from 15 December 2026). The filters are worked
+  out before the page, so the title can show the count.
+
   "Clear filters" shows next to Apply filters only when a filter is not on
   its default (from 15 December 2026).
   Apply filters is a green (default) button, as it is the main action on
@@ -122,38 +127,62 @@
 #}
 
 {% set draftPath = "/prototypes/back-office/authorisation-workflow/draft" %}
-{% set pageName = design.title if design else "Change log" %}
 {% set navActive = "changeLog" %}
 {% set navCurrent = "changeLog" %}
 
 {% from "prototypes/back-office/includes/authorisation-workflow-macros.html" import internalBy, dateTime %}
 
+{% set changeLogPath = draftPath + "/change-log" %}
+
+{% from "prototypes/back-office/includes/filter-list.html" import filterForm, filterCount, noResults, titleCount %}
+
+{# Filter values, with defaults #}
+{% set recordFilter = data.changeLogRecord or "all" %}
+{% set schemeFilter = data.changeLogScheme or "all" %}
+{% set statusFilter = data.changeLogStatus or "all" %}
+{% set byFilter = data.changeLogBy or "anyone" %}
+{% set periodFilter = data.changeLogPeriod if data.changeLogPeriod in ["day", "week", "month"] else "all" %}
+
+{# Type of change options: only the chosen record's types, or both with a
+   prefix. A type that is not in the list is ignored. #}
+{% set typeItems = [{ value: "all", text: "All types of change" }] %}
+{% set typeValues = [] %}
+{% for kind, prefix in [["claim", "Claim: "], ["agreement", "Agreement: "]] %}
+  {% if recordFilter == "all" or recordFilter == kind %}
+    {% for type in changeLogTypes[kind] %}
+      {% set typeItems = (typeItems.push({ value: type, text: (prefix if recordFilter == "all" else "") + type }), typeItems) %}
+      {% set typeValues = (typeValues.push(type), typeValues) %}
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+{% set typeFilter = data.changeLogType if data.changeLogType in typeValues else "all" %}
+{# Any filter not on its default, to show Clear filters #}
+{% set filtersApplied = recordFilter != "all" or typeFilter != "all" or schemeFilter != "all" or statusFilter != "all" or byFilter != "anyone" or periodFilter != "all" %}
+
+{% set defaultQuery = "changeLogRecord=all&changeLogType=all&changeLogScheme=all&changeLogBy=anyone&changeLogPeriod=all" %}
+
+{# Changes that match the filters, and how many are pending overall.
+   Worked out before the page, so the page title can show the count. #}
+{% set matched = [] %}
+{% set pending = [] %}
+{% for entry in changeLogEntries %}
+  {% if entry.approval == "pending" %}
+    {% set pending = (pending.push(entry), pending) %}
+  {% endif %}
+  {% if (recordFilter == "all" or entry.record.kind == recordFilter)
+    and (typeFilter == "all" or typeFilter in entry.types)
+    and (schemeFilter == "all" or entry.scheme == schemeFilter)
+    and (statusFilter == "all" or entry.approval == statusFilter)
+    and (byFilter == "anyone" or entry.by == byFilter)
+    and (periodFilter == "all" or (entry.date + " " + (entry.time or "00:00")) >= changeLogSince[periodFilter]) %}
+    {% set matched = (matched.push(entry), matched) %}
+  {% endif %}
+{% endfor %}
+
+{% set pageName = (design.title if design else "Change log") + " " + titleCount(matched | length, changeLogEntries | length) %}
+
 {% block content %}
   {% set usersPath = draftPath + "/users" %}
-  {% set changeLogPath = draftPath + "/change-log" %}
-
-  {# Filter values, with defaults #}
-  {% set recordFilter = data.changeLogRecord or "all" %}
-  {% set schemeFilter = data.changeLogScheme or "all" %}
-  {% set statusFilter = data.changeLogStatus or "all" %}
-  {% set byFilter = data.changeLogBy or "anyone" %}
-  {% set periodFilter = data.changeLogPeriod if data.changeLogPeriod in ["day", "week", "month"] else "all" %}
-
-  {# Type of change options: only the chosen record's types, or both with a
-     prefix. A type that is not in the list is ignored. #}
-  {% set typeItems = [{ value: "all", text: "All types of change" }] %}
-  {% set typeValues = [] %}
-  {% for kind, prefix in [["claim", "Claim: "], ["agreement", "Agreement: "]] %}
-    {% if recordFilter == "all" or recordFilter == kind %}
-      {% for type in changeLogTypes[kind] %}
-        {% set typeItems = (typeItems.push({ value: type, text: (prefix if recordFilter == "all" else "") + type }), typeItems) %}
-        {% set typeValues = (typeValues.push(type), typeValues) %}
-      {% endfor %}
-    {% endif %}
-  {% endfor %}
-  {% set typeFilter = data.changeLogType if data.changeLogType in typeValues else "all" %}
-  {# Any filter not on its default, to show Clear filters #}
-  {% set filtersApplied = recordFilter != "all" or typeFilter != "all" or schemeFilter != "all" or statusFilter != "all" or byFilter != "anyone" or periodFilter != "all" %}
 
   {# Made by options: internal users, then Assisted Digital #}
   {% set byItems = [{ value: "anyone", text: "Anyone" }] %}
@@ -171,70 +200,55 @@
     superseded: { text: "Superseded", classes: "govuk-tag--grey" }
   } %}
 
-  {# Rows that match the filters, and how many changes are pending overall #}
+  {# A row for each change that matches the filters #}
   {# Sort order for the Status column: waiting for approval first #}
   {% set statusOrder = { "pending": "1", "rejected": "2", "approved": "3", "superseded": "4", "none": "5" } %}
 
   {% set rows = [] %}
-  {% set pending = [] %}
-  {% for entry in changeLogEntries %}
-    {% if entry.approval == "pending" %}
-      {% set pending = (pending.push(entry), pending) %}
-    {% endif %}
+  {% for entry in matched %}
+    {% set typeHtml %}<strong>{{ "Claim" if entry.record.kind == "claim" else "Agreement" }}</strong>{% endset %}
+    {% set numberHtml %}
+      <a class="govuk-link" href="{{ draftPath }}/{{ entry.page }}">{{ entry.record.number }}</a>
+      {%- if entry.record.claimType %}<br>{{ entry.record.claimType }}{% endif %}
+    {% endset %}
 
-    {% if (recordFilter == "all" or entry.record.kind == recordFilter)
-      and (typeFilter == "all" or typeFilter in entry.types)
-      and (schemeFilter == "all" or entry.scheme == schemeFilter)
-      and (statusFilter == "all" or entry.approval == statusFilter)
-      and (byFilter == "anyone" or entry.by == byFilter)
-      and (periodFilter == "all" or (entry.date + " " + (entry.time or "00:00")) >= changeLogSince[periodFilter]) %}
+    {% set changeHtml %}
+      {{ entry.summary }}
+      {% if entry.fields %}<br><span class="govuk-hint">{{ entry.fields | join(", ") }}</span>{% endif %}
+    {% endset %}
 
-      {% set typeHtml %}<strong>{{ "Claim" if entry.record.kind == "claim" else "Agreement" }}</strong>{% endset %}
-      {% set numberHtml %}
-        <a class="govuk-link" href="{{ draftPath }}/{{ entry.page }}">{{ entry.record.number }}</a>
-        {%- if entry.record.claimType %}<br>{{ entry.record.claimType }}{% endif %}
-      {% endset %}
+    {% set person = personas[entry.by] %}
+    {% set decider = personas[entry.decidedBy] %}
+    {% set statusHtml %}
+      {% if entry.approval == "none" %}
+        <span class="govuk-hint">No approval needed</span>
+      {% else %}
+        {{ govukTag(approvalTags[entry.approval]) }}<br>
+        <span class="govuk-hint">
+          {%- if entry.approval == "pending" -%}
+            Waiting for a team lead
+          {%- elif entry.approval == "superseded" -%}
+            replaced by {{ personas[entry.supersededBy.by].fullName if entry.supersededBy else "a newer change" }}{{ (", " + (entry.supersededBy.date | govukShortDate)) if entry.supersededBy }}
+          {%- else -%}
+            by {{ decider.fullName }}, {{ entry.decidedDate | govukShortDate }}{{ (" " + (entry.decidedTime | govukTime)) if entry.decidedTime }}
+          {%- endif -%}
+        </span><br>
+        <a class="govuk-link" href="{{ draftPath }}/review-change/{{ entry.id | urlencode }}">
+          {{- "Review" if entry.approval == "pending" else ("View change" if entry.approval == "superseded" else "View decision") -}}
+          <span class="govuk-visually-hidden">: {{ entry.summary }}, {{ entry.record.number }}</span>
+        </a>
+      {% endif %}
+    {% endset %}
 
-      {% set changeHtml %}
-        {{ entry.summary }}
-        {% if entry.fields %}<br><span class="govuk-hint">{{ entry.fields | join(", ") }}</span>{% endif %}
-      {% endset %}
-
-      {% set person = personas[entry.by] %}
-      {% set decider = personas[entry.decidedBy] %}
-      {% set statusHtml %}
-        {% if entry.approval == "none" %}
-          <span class="govuk-hint">No approval needed</span>
-        {% else %}
-          {{ govukTag(approvalTags[entry.approval]) }}<br>
-          <span class="govuk-hint">
-            {%- if entry.approval == "pending" -%}
-              Waiting for a team lead
-            {%- elif entry.approval == "superseded" -%}
-              replaced by {{ personas[entry.supersededBy.by].fullName if entry.supersededBy else "a newer change" }}{{ (", " + (entry.supersededBy.date | govukShortDate)) if entry.supersededBy }}
-            {%- else -%}
-              by {{ decider.fullName }}, {{ entry.decidedDate | govukShortDate }}{{ (" " + (entry.decidedTime | govukTime)) if entry.decidedTime }}
-            {%- endif -%}
-          </span><br>
-          <a class="govuk-link" href="{{ draftPath }}/review-change/{{ entry.id | urlencode }}">
-            {{- "Review" if entry.approval == "pending" else ("View change" if entry.approval == "superseded" else "View decision") -}}
-            <span class="govuk-visually-hidden">: {{ entry.summary }}, {{ entry.record.number }}</span>
-          </a>
-        {% endif %}
-      {% endset %}
-
-      {% set rows = (rows.push([
-        { html: dateTime(entry.date, entry.time), attributes: { "data-sort-value": entry.date + " " + (entry.time or "") } },
-        { html: typeHtml },
-        { html: numberHtml },
-        { html: changeHtml },
-        { html: internalBy(person, entry.date, usersPath) if person else (entry.by | escape), attributes: { "data-sort-value": person.fullName if person else entry.by } },
-        { html: statusHtml, attributes: { "data-sort-value": statusOrder[entry.approval] } }
-      ]), rows) %}
-    {% endif %}
+    {% set rows = (rows.push([
+      { html: dateTime(entry.date, entry.time), attributes: { "data-sort-value": entry.date + " " + (entry.time or "") } },
+      { html: typeHtml },
+      { html: numberHtml },
+      { html: changeHtml },
+      { html: internalBy(person, entry.date, usersPath) if person else (entry.by | escape), attributes: { "data-sort-value": person.fullName if person else entry.by } },
+      { html: statusHtml, attributes: { "data-sort-value": statusOrder[entry.approval] } }
+    ]), rows) %}
   {% endfor %}
-
-  {% set defaultQuery = "changeLogRecord=all&changeLogType=all&changeLogScheme=all&changeLogBy=anyone&changeLogPeriod=all" %}
 
   {# After a team lead approves or rejects a change, from draft/review-change #}
   {% if changeLogBanner %}
@@ -258,7 +272,7 @@
     {{ govukInsetText({ html: pendingHtml }) }}
   {% endif %}
 
-  <form method="get" action="{{ changeLogPath }}" novalidate>
+  {% call filterForm({ action: changeLogPath, filtersApplied: filtersApplied }) %}
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-one-third">
         {{ govukSelect({
@@ -292,7 +306,7 @@
           classes: "govuk-!-width-full",
           value: schemeFilter,
           items: [
-            { value: "all", text: "All types" },
+            { value: "all", text: "All agreement types" },
             { value: "IAHW", text: "Improve Animal Health and Welfare (IAHW)" },
             { value: "PBR", text: "Poultry Biosecurity Review (PBR)" }
           ]
@@ -344,17 +358,10 @@
         }) }}
       </div>
     </div>
-
-    <div class="govuk-button-group">
-      {{ govukButton({ text: "Apply filters" }) }}
-      {% if filtersApplied %}
-        <a class="govuk-link" href="{{ changeLogPath }}?{{ defaultQuery }}&changeLogStatus=all">Clear filters</a>
-      {% endif %}
-    </div>
-  </form>
+  {% endcall %}
 
   {% if rows | length %}
-    <p class="govuk-body">Showing {{ rows | length }} {{ "change" if rows | length == 1 else "changes" }}. Select a column heading to sort.</p>
+    {{ filterCount({ shown: rows | length, total: changeLogEntries | length, singular: "change", plural: "changes", sortable: true }) }}
 
     {{ govukTable({
       caption: "Change log",
@@ -372,6 +379,6 @@
       rows: rows
     }) }}
   {% else %}
-    <p class="govuk-body">There are no changes that match these filters.</p>
+    {{ noResults({ plural: "changes", clearHref: changeLogPath }) }}
   {% endif %}
 {% endblock %}

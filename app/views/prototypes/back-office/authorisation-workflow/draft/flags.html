@@ -32,6 +32,11 @@
 
   How the filters work
   --------------------
+  The form, count, no results message and page title count use the shared
+  macros in app/views/prototypes/back-office/includes/filter-list.html, as
+  every filtered list does (from 15 December 2026). The filters are worked
+  out before the page, so the title can show the count.
+
   A GET form with an "Apply filters" button, as GOV.UK guidance advises.
   When any filter is not on its default, a "Clear filters" link next to
   the button opens the page with no filters (from 15 December 2026).
@@ -60,52 +65,63 @@
 #}
 
 {% set draftPath = "/prototypes/back-office/authorisation-workflow/draft" %}
-{% set pageName = design.title if design else "Flags" %}
 {% set navActive = "flags" %}
 {% set navCurrent = "flags" %}
+{% set flagsPath = draftPath + "/flags" %}
+
+{% from "prototypes/back-office/includes/filter-list.html" import filterForm, filterCount, noResults, titleCount %}
+
+{# Filters and the flags that match them. Worked out before the page, so
+   the page title can show the count. #}
+{% set recordFilter = data.flagsRecord or "all" %}
+{% set byFilter = data.flagsBy or "anyone" %}
+{% set schemeFilter = data.flagsScheme or "all" %}
+{# Any filter not on its default, to show Clear filters #}
+{% set filtersApplied = recordFilter != "all" or byFilter != "anyone" or schemeFilter != "all" %}
+
+{% set matched = [] %}
+{% for flag in flags %}
+  {% if (recordFilter == "all" or flag.level == recordFilter)
+    and (byFilter == "anyone"
+      or (byFilter == "me" and flag.createdBy == signedInUserKey)
+      or (byFilter == "caseOfficers" and flag.createdByRole == "Back office case officer")
+      or (byFilter == "teamLeads" and flag.createdByRole == "Back office team lead"))
+    and (schemeFilter == "all" or flag.scheme == schemeFilter) %}
+    {% set matched = (matched.push(flag), matched) %}
+  {% endif %}
+{% endfor %}
+
+{% set pageName = (design.title if design else "Flags") + " " + titleCount(matched | length, flags | length) %}
 
 {% block content %}
   {% from "prototypes/back-office/includes/authorisation-workflow-macros.html" import internalBy, dateTime %}
   {% set usersPath = draftPath + "/users" %}
 
-  {% set recordFilter = data.flagsRecord or "all" %}
-  {% set byFilter = data.flagsBy or "anyone" %}
-  {% set schemeFilter = data.flagsScheme or "all" %}
-  {# Any filter not on its default, to show Clear filters #}
-  {% set filtersApplied = recordFilter != "all" or byFilter != "anyone" or schemeFilter != "all" %}
-
   {% set rows = [] %}
-  {% for flag in flags %}
-    {% if (recordFilter == "all" or flag.level == recordFilter)
-      and (byFilter == "anyone"
-        or (byFilter == "me" and flag.createdBy == signedInUserKey)
-        or (byFilter == "caseOfficers" and flag.createdByRole == "Back office case officer")
-        or (byFilter == "teamLeads" and flag.createdByRole == "Back office team lead"))
-      and (schemeFilter == "all" or flag.scheme == schemeFilter) %}
-      {# Claim or agreement, in bold, then its number, linking to it #}
-      {% set typeHtml %}<strong>{{ "Claim" if flag.level == "claim" else "Agreement" }}</strong>{% endset %}
-      {% set numberHtml %}
-        <a class="govuk-link" href="{{ draftPath }}/{{ 'claim-details' if flag.level == 'claim' else 'agreement-details' }}">{{ flag.claim if flag.level == "claim" else flag.agreement }}</a>
-      {% endset %}
-      {% set whyHtml %}
-        {{ flag.type }}{% if flag.note %}<br><span class="govuk-hint">{{ flag.note }}</span>{% endif %}
-      {% endset %}
-      {% set rows = (rows.push([
-        { html: typeHtml },
-        { html: numberHtml },
-        { text: flag.sbi },
-        { html: whyHtml, attributes: { "data-sort-value": flag.type } },
-        { html: internalBy(personas[flag.createdBy], flag.date, usersPath), attributes: { "data-sort-value": personas[flag.createdBy].fullName } },
-        { html: dateTime(flag.date, flag.time), attributes: { "data-sort-value": flag.date + " " + flag.time } }
-      ]), rows) %}
-    {% endif %}
+  {% for flag in matched %}
+    {# Claim or agreement, in bold, then its number, linking to it #}
+    {% set typeHtml %}<strong>{{ "Claim" if flag.level == "claim" else "Agreement" }}</strong>{% endset %}
+    {% set numberHtml %}
+      <a class="govuk-link" href="{{ draftPath }}/{{ 'claim-details' if flag.level == 'claim' else 'agreement-details' }}">{{ flag.claim if flag.level == "claim" else flag.agreement }}</a>
+    {% endset %}
+    {% set whyHtml %}
+      {{ flag.type }}{% if flag.note %}<br><span class="govuk-hint">{{ flag.note }}</span>{% endif %}
+    {% endset %}
+    {% set rows = (rows.push([
+      { html: typeHtml },
+      { html: numberHtml },
+      { text: flag.sbi },
+      { html: whyHtml, attributes: { "data-sort-value": flag.type } },
+      { html: internalBy(personas[flag.createdBy], flag.date, usersPath), attributes: { "data-sort-value": personas[flag.createdBy].fullName } },
+      { html: dateTime(flag.date, flag.time), attributes: { "data-sort-value": flag.date + " " + flag.time } }
+    ]), rows) %}
   {% endfor %}
 
   <h1 class="govuk-heading-xl">Flags</h1>
 
   <p class="govuk-body">Flags on agreements and claims. To flag an agreement or claim, or remove a flag, go to the agreement or claim.</p>
 
-  <form method="get" action="{{ draftPath }}/flags" novalidate>
+  {% call filterForm({ action: flagsPath, filtersApplied: filtersApplied }) %}
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-one-third">
         {{ govukSelect({
@@ -144,24 +160,18 @@
           classes: "govuk-!-width-full",
           value: schemeFilter,
           items: [
-            { value: "all", text: "All types" },
+            { value: "all", text: "All agreement types" },
             { value: "IAHW", text: "Improve Animal Health and Welfare (IAHW)" },
             { value: "PBR", text: "Poultry Biosecurity Review (PBR)" }
           ]
         }) }}
       </div>
     </div>
-    <div class="govuk-button-group">
-      {{ govukButton({ text: "Apply filters" }) }}
-      {% if filtersApplied %}
-        <a class="govuk-link" href="{{ draftPath }}/flags">Clear filters</a>
-      {% endif %}
-    </div>
-  </form>
-
-  <p class="govuk-body govuk-!-font-weight-bold">{{ rows | length }} {{ "flag" if rows | length == 1 else "flags" }}</p>
+  {% endcall %}
 
   {% if rows | length %}
+    {{ filterCount({ shown: rows | length, total: flags | length, singular: "flag", plural: "flags", sortable: true }) }}
+
     {{ govukTable({
       caption: "Flags",
       attributes: { "data-module": "moj-sortable-table" },
@@ -178,6 +188,6 @@
       rows: rows
     }) }}
   {% else %}
-    <p class="govuk-body">There are no flags that match your filters.</p>
+    {{ noResults({ plural: "flags", clearHref: flagsPath }) }}
   {% endif %}
 {% endblock %}
